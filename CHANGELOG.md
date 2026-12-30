@@ -1,0 +1,82 @@
+# Changelog
+
+## 1.7.0
+
+- Choose the time of day for reminders. It was always 9 in the morning. This also applies to reminders added to the phone calendar
+
+## 1.6.0
+
+- **Leave colors:** annual leave is now turquoise and paternity leave is brown, so no theme color, not even the standard blue, looks like a type of leave or a holiday. Casual, sick and maternity leave are easier to see in dark mode
+- **Themes:** the page, cards, text boxes, buttons and borders each have their own shade of your color
+- **Install app** button on the website, for phones that do not allow APK files, for iPhones and for computers
+- The Ideas page no longer scrolls sideways on small folded screens with large text
+
+## 1.5.0
+
+- **Color theme** in Settings: eight colors, or any color on a slider. Light mode uses bright versions and dark mode uses soft ones, and each mode can have its own color
+- **Android app 1.3:** the bar at the top of the phone matches your color, and a button opens the battery settings that some brands need for reminders
+- iPhone and iPad: a note explains how to add the app to the Home Screen
+
+## 1.4.0
+
+- **Android app 1.2:** reminders arrive as phone notifications at 9 in the morning, also when the app is closed. Install it over the old app, your leaves stay
+- Choose any number of days for the reminder, from 1 to 365, or 0 for none
+- Leave on your "Thinking about it" list gets reminders too
+- Reminders added to the phone calendar ring at 9 in the morning, not at midnight
+- The Team page explains what the two dates are for
+
+## 1.3.0
+
+- **Team** is in the main menu, and a manager can use it without setting up their own leave first
+- Tapping a team member's link adds them to the team at once. Nothing to copy or paste
+- The Team page lists everyone's breaks with dates, leave type and status, and shows the day with the most people away
+- A person who gets a request sees it from the first screen, goes straight to the right month, and can answer that they plan no leave
+
+## 1.2.2
+
+- Inside the Android app, Settings shows two labelled versions: the features (which update by themselves) and the APK
+
+## 1.2.1
+
+- **Android app 1.1:** plan, request and reply links open in the app, so a manager's reply is added with one tap. Install it over the old app, your leaves stay
+- Links opened in a phone browser offer **Open in the app**
+
+## 1.2.0
+
+- **Reason** for a break, included when you share the plan
+- **Tracker:** a list of leave you are thinking about, and a status for each marked break (applied, approved, needs discussion, not approved)
+- **Manager replies:** whoever opens a shared plan can send back an answer and a comment as a link
+- **Team:** a manager can ask a group for their leave dates and see who is away on each day
+- **Reminders** on Home, and alerts through the phone's calendar
+- **Expiry date** for days carried over from last year
+
+## 1.1.1
+
+- The Android app can be downloaded from the README and Settings
+- Official 2027 holiday lists for Bangladesh, Indonesia and Malaysia
+- Kuwait: the announced January 2027 dates. Egypt: usual 2027 dates, shown as tentative
+- Fixed: Saudi Arabia's Eid al-Fitr holiday was shown one or two days early
+- Fixed: Qatar's government Eid al-Fitr holiday was missing its first days
+- Fixed: Kuwait, Egypt and Malaysia showed extra Eid days that belonged to 2026 only
+- Deepavali added for Malaysia, and 30 Ramadan for the United Arab Emirates
+
+## 1.1.0
+
+- Each leave type has its own counting rule: working days, working days + holidays, or calendar days. Maternity and paternity leave start on calendar days
+- An ad-free Android app of our own, with its source code in `android/`. Saving, sharing and copying work inside it
+- Links to the GitHub project and the Android app in Settings
+
+## 1.0.0
+
+First public release.
+
+- Home, Calendar, Ideas, Year, My plan and Settings pages
+- Public holidays for ten countries, checked for 2026
+- English, Urdu, Arabic, Chinese, Hindi and Spanish built in, and ten more languages to download
+- A setting for employers that count holidays or weekends inside a leave
+- Ideas for breaks joined to weekends and public holidays
+- Annual, casual, sick, maternity and paternity leave balances, kept separately for each year, with a carry-over limit
+- Sharing by link, PNG, HTML, text and calendar file
+- Backup and restore by file or code
+- Check for updates in Settings, and a notice when a new version is ready
+- Light and dark mode, and offline support
