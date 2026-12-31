@@ -147,10 +147,12 @@ These screenshots show the actual web app on phones, tablets and desktop screens
 
 ### Latest feature screenshots
 
+Fresh captures from the updated app show the Phase 1 settings and the Phase 2 policy review. Click either image to open the full-size screenshot.
+
 <table>
 <tr>
-<td width="50%"><img src="docs/screenshots/phase1-settings.png" alt="Phase 1 work schedule, accrual and company holiday settings" width="100%"><br><b>Phase 1: work schedule, accrual and holidays</b></td>
-<td width="50%"><img src="docs/screenshots/phase2-policy.png" alt="Phase 2 leave policy checks and yearly CSV reporting in Tracker" width="100%"><br><b>Phase 2: policy review and yearly report</b></td>
+<td width="50%"><a href="docs/screenshots/phase1-settings.png"><img src="docs/screenshots/phase1-settings.png" alt="Phase 1 work schedule, accrual and company holiday settings" width="100%"></a><br><b>Phase 1: work schedule, accrual and holidays</b></td>
+<td width="50%"><a href="docs/screenshots/phase2-policy.png"><img src="docs/screenshots/phase2-policy.png" alt="Phase 2 leave policy checks and yearly CSV reporting in Tracker" width="100%"></a><br><b>Phase 2: policy review and yearly report</b></td>
 </tr>
 </table>
 
