@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0
+
+- Mark full-day, half-day or hourly leave; balances, shared plans, reminders and calendar exports preserve the amount
+- Set working weekdays, workday length and start time for your schedule
+- Accrue each leave type yearly, monthly or every 14 days
+- Add recurring regional and company holidays, or import/export all-day holiday calendars as `.ics`
+- Set team size and minimum coverage; highlight days below the staffing target
+
 ## 1.7.0
 
 - Choose the time of day for reminders. It was always 9 in the morning. This also applies to reminders added to the phone calendar

@@ -61,11 +61,16 @@ No account setup required.
 | **16 languages** | Six built in and ten more to download, with full right-to-left layouts |
 | **Ten countries** | National and Islamic holidays, with each country's usual weekend |
 | **Five leave types** | Annual, casual, sick, maternity and paternity, with a separate balance for each year |
+| **Half-day and hourly leave** | Mark a full day, half day, or any number of hours; balances count fractional days |
+| **Flexible work week** | Choose working days, workday hours and start time for weekends and calendar calculations |
+| **Accrual rules** | Make each leave type available yearly, monthly or every two weeks |
+| **Regional and company holidays** | Add named holidays, repeat them yearly, or import and export an all-day `.ics` calendar |
 | **Your employer's rules** | For each leave type, count working days, working days + holidays, or calendar days |
 | **Carry over** | Set how many unused days your employer lets you take into next year, and when they expire |
 | **Tracker** | Keep a list of leave you are thinking about, and follow each break from applied to approved |
 | **Manager replies** | Your manager opens your link, approves or comments, and sends a reply link. Tap it and the answer is in your Tracker |
 | **Team** | Managers ask a group for their dates with one link and see everyone's leave on one page. [How it works](#for-managers) |
+| **Coverage checks** | Set team size and minimum staffing; see dates that fall below coverage, including proportional part-day leave |
 | **Reminders** | Choose how many days before a leave, and at what time, you want to be reminded to apply. The Android app sends a notification, also when it is closed |
 | **Honest dates** | Holidays that depend on moon sighting are marked as tentative |
 | **Year view** | All 12 months, holidays and breaks on one page |

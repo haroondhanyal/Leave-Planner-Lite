@@ -197,6 +197,7 @@
   .day .t { font-size:9.5px; font-weight:700; letter-spacing:.02em; min-height:11px; opacity:.95; }
   .pad { aspect-ratio:1/1.08; }
   .s-leave { --lc:var(--c-annual); background:var(--lc); border-color:var(--lc); color:#fff; }
+  .day.partial { background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.18) 0 3px,transparent 3px 7px); }
   .lt-casual { --lc:var(--c-casual); } .lt-sick { --lc:var(--c-sick); } .lt-maternity { --lc:var(--c-maternity); } .lt-paternity { --lc:var(--c-paternity); }
   .s-hol { background:var(--amber); border-color:var(--amber); color:var(--amber-ink); }
   .s-hol.tent { background:repeating-linear-gradient(135deg, var(--amber) 0 6px, var(--amber-soft) 6px 12px); border-style:dashed; border-color:var(--warn-ink); }
@@ -309,7 +310,7 @@
   .rem { display:block; padding:9px 0; font-size:13px; font-weight:600; color:var(--ink); text-decoration:none; }
   .tgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:12px; } .tgrid div { min-height:42px; border-radius:9px; background:var(--soft); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:13px; }
   .tk .tl { display:flex; align-items:center; gap:7px; margin:4px 0; } .tk .tl i { width:9px; height:9px; border-radius:50%; flex:none; }
-  .tgrid .o { opacity:.5; } .tgrid .n1 { background:var(--fill); color:var(--on); opacity:1; } .tgrid .n2 { background:var(--danger); color:#fff; opacity:1; } .tgrid small { font-size:10px; font-weight:700; }
+  .tgrid .o { opacity:.5; } .tgrid .n1 { background:var(--fill); color:var(--on); opacity:1; } .tgrid .n2 { background:var(--danger); color:#fff; opacity:1; } .tgrid small { font-size:10px; font-weight:700; } .tgrid .conflict { outline:2px solid var(--danger); outline-offset:1px; }
   .links a { display:block; padding:10px 0; color:var(--blue); font-weight:700; font-size:13px; }
   .links a[hidden] { display:none; }
   .packs { display:flex; flex-wrap:wrap; gap:8px; }
@@ -420,6 +421,16 @@
         <div class="wds" id="wds"></div>
         <div class="days" id="days"></div>
         <div class="types" id="typeBar" role="radiogroup" aria-label="Leave type to mark"></div>
+        <div class="field" id="portionBox">
+          <label class="f">Amount of leave for each selected day</label>
+          <div class="seg three" id="portionSeg" role="group" aria-label="Amount of leave">
+            <button type="button" data-portion="full" aria-pressed="true">Full day</button>
+            <button type="button" data-portion="half" aria-pressed="false">Half day</button>
+            <button type="button" data-portion="hours" aria-pressed="false">Hours</button>
+          </div>
+          <div class="field" id="markHoursBox" hidden><label class="f" for="markHours">Hours to mark</label><input class="fi" id="markHours" type="number" min="0.25" max="24" step="0.25" value="4"></div>
+          <p class="hint" id="portionHint">New dates will use a full workday.</p>
+        </div>
         <div class="legend">
           <span><b></b>Work</span>
           <span id="legLeaves" style="display:contents"></span>
@@ -556,6 +567,11 @@
       <div class="two2"><div><label class="f" for="qA">From</label><input class="fi" type="date" id="qA"></div><div><label class="f" for="qB">To</label><input class="fi" type="date" id="qB"></div></div>
       <div class="field"><label class="f" for="qM">Message (optional)</label><input class="fi" id="qM" maxlength="500"></div>
       <div class="actions"><button class="btn primary" id="qGo">Share request</button></div>
+      <div class="field" id="coverageSettings">
+        <label class="f" for="teamSize">Team size (including you)</label><input class="fi" id="teamSize" type="number" min="1" max="500" step="1">
+        <label class="f" for="minStaff" style="margin-top:10px">Minimum people who must be available</label><input class="fi" id="minStaff" type="number" min="0" max="500" step="1">
+        <p class="hint">The team calendar flags dates where planned leave leaves fewer people available than this number. Part-day leave reduces availability proportionally.</p>
+      </div>
       <p class="hint">Send the link to your group. Each person marks their days and sends a link back. Tap each link, and their dates appear here.</p>
       <details>
         <summary>Tapping a link does not work?</summary>
@@ -568,6 +584,7 @@
       <h2>Who is away</h2>
       <p class="note" id="tBusy" style="margin:0 0 10px" hidden></p>
       <div class="calhead"><button class="nav" id="tPrev" aria-label="Previous month">‹</button><b class="title" id="tTitle" style="font-size:18px"></b><button class="nav" id="tNext" aria-label="Next month">›</button></div>
+      <p class="warn" id="tConflicts" hidden></p>
       <div class="wds" id="tWds"></div><div class="tgrid" id="tGrid"></div>
       <div id="tList"></div>
     </div>
@@ -610,6 +627,13 @@
       <div class="field"><label class="f" for="selExp">Last day to use carried days</label><select id="selExp"></select></div>
     </div>
     <div class="card">
+      <h2>Accrual timing</h2>
+      <p class="hint" style="margin-top:0">Balances above are your yearly entitlement. Choose when those days become available during the year.</p>
+      <div id="accrualTypes"></div>
+      <div class="field" id="accrualStartBox" hidden><label class="f" for="accrualStart">Accrual start / hire date</label><input class="fi" type="date" id="accrualStart"></div>
+      <p class="hint" id="accrualHint"></p>
+    </div>
+    <div class="card">
       <h2>Country and week</h2>
       <label class="f" for="selCountry">Country</label><select id="selCountry"></select>
       <div class="field">
@@ -618,7 +642,13 @@
           <option value="sat-sun">Saturday &amp; Sunday</option>
           <option value="sun">Sunday only</option>
           <option value="fri-sat">Friday &amp; Saturday</option>
+          <option value="custom">Custom work week</option>
         </select>
+      </div>
+      <div class="field"><label class="f">Working days</label><div class="seg" id="workDays" role="group" aria-label="Working days of the week"></div><p class="hint">Select every day your employer treats as a working day.</p></div>
+      <div class="two2">
+        <div><label class="f" for="dayHours">Hours in a full workday</label><input class="fi" id="dayHours" type="number" min="1" max="24" step="0.5"></div>
+        <div><label class="f" for="workStart">Workday starts at</label><input class="fi" id="workStart" type="time"></div>
       </div>
       <div class="field">
         <label class="f" for="selOffset">Islamic holiday dates (moon sighting)</label>
@@ -630,6 +660,16 @@
         </select>
       </div>
       <button class="btn" id="bResetHol" style="margin-top:12px">Reset custom holidays</button>
+    </div>
+    <div class="card" id="companyHolidays">
+      <h2>Regional and company holidays</h2>
+      <p class="hint" style="margin-top:0">Add a local holiday by date, or import an all-day holiday calendar (.ics) from your employer or region.</p>
+      <div class="two2"><div><label class="f" for="customHolDate">Date</label><input class="fi" type="date" id="customHolDate"></div><div><label class="f" for="customHolName">Holiday name</label><input class="fi" id="customHolName" maxlength="100" placeholder="Company holiday"></div></div>
+      <div class="field"><label class="f" for="customHolSource">Holiday source</label><select id="customHolSource"><option value="company">Company</option><option value="regional">Regional</option></select></div>
+      <label class="f" style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="customHolRepeat" style="width:18px;height:18px"> Repeat this holiday every year</label>
+      <div class="actions"><button class="btn primary" id="addCustomHol">Add holiday</button><button class="btn" id="importHolBtn">Import .ics</button><button class="btn" id="exportHolBtn">Export holidays</button></div>
+      <input type="file" id="importHolFile" accept=".ics,text/calendar" hidden>
+      <div id="customHolList"></div>
     </div>
     <div class="card" id="backup">
       <h2>Backup and restore</h2>
@@ -703,7 +743,7 @@
      Anything without a translation is shown in English. To add a language, add its code and name to
      LANGS, one more entry at the end of every row, and its counting forms to UNITS. */
   var LANGS = { en: 'English', ur: 'اردو', ar: 'العربية', zh: '中文', hi: 'हिन्दी', es: 'Español' };
-  var VERSION = '1.7.0'; // raise this with every release, keeping this exact format: installed apps compare it with the published page
+  var VERSION = '1.8.0'; // raise this with every release, keeping this exact format: installed apps compare it with the published page
   var SITE = 'https://naramarham.github.io/leave-planner/'; // used for links made inside the APK or from a saved file
   // downloadable languages: one file each in the lang/ folder
   var PACKS = { id: 'Bahasa Indonesia', ms: 'Bahasa Melayu', bn: 'বাংলা', de: 'Deutsch', fr: 'Français', pt: 'Português', ru: 'Русский', tr: 'Türkçe', fa: 'فارسی', ja: '日本語' };
@@ -1186,6 +1226,7 @@
     return v ? r.replace(/\{(\w+)\}/g, function (m, x) { return v[x] === undefined ? m : v[x]; }).replace(/([^.])\.\.(?!\.)/g, '$1.') : r; // short dates can end in a full stop
   }
   function N(n, unit) { // a number with its noun: "1 day", "3 days"
+    n = Math.round((+n || 0) * 100) / 100;
     if (EN) return n + ' ' + unit + (n === 1 ? '' : 's');
     var f = (PACK ? PACK.units : UNITS[S.lang])[unit], c = PR ? PR.select(n) : 'other';
     return (typeof f === 'string' ? f : (f[c] || f.other)).replace('{n}', n);
@@ -1279,13 +1320,15 @@
     year: now.getFullYear(), month: now.getMonth(),
     bals: {}, carry: {}, count: null, active: 'annual', maxDays: 7, setup: false,
     weekend: 'sat-sun', offset: 1, mode: 'tap', country: null,
-    leaves: {}, hol: {}, theme: null, lang: null,
+    leaves: {}, leaveHours: {}, hol: {}, customHolidays: {}, theme: null, lang: null,
+    workDays: null, dayHours: 8, workStart: 540, accrual: {}, accrualStart: key(new Date(now.getFullYear(), 0, 1)),
+    teamSize: 4, minStaff: 1,
     notes: {}, wish: [], carryEnd: 0, rem: 14, remAt: 540, name: '', ask: null, team: [], asked: null, uid: '', tint: null
   };
   try {
     var saved = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (saved) {
-      ['bals','carry','count','active','maxDays','setup','weekend','offset','leaves','hol','theme','country','lang','notes','wish','carryEnd','rem','remAt','name','ask','team','asked','uid','tint'].forEach(function (k) { if (saved[k] !== undefined) S[k] = saved[k]; });
+      ['bals','carry','count','active','maxDays','setup','weekend','offset','leaves','leaveHours','hol','customHolidays','workDays','dayHours','workStart','accrual','accrualStart','teamSize','minStaff','theme','country','lang','notes','wish','carryEnd','rem','remAt','name','ask','team','asked','uid','tint'].forEach(function (k) { if (saved[k] !== undefined) S[k] = saved[k]; });
       // older saves had a single annual count
       if (saved.setup === undefined) S.setup = true; // used the app before the setup step existed
       if (!saved.bals) S.bals = oneYear(saved.bal || { annual: typeof saved.budget === 'number' ? saved.budget : 4 }); // one balance for all years
@@ -1310,9 +1353,10 @@
     });
     (Array.isArray(o.team) ? o.team : []).slice(0, 200).forEach(function (m) {
       if (!m || !txt(m.n, 60)) return;
-      var l = {}; Object.keys(m.l || {}).forEach(function (k) { if (good(k) && TYPE[m.l[k]]) l[k] = m.l[k]; });
+      var l = {}, mh = {}; Object.keys(m.l || {}).forEach(function (k) { if (good(k) && TYPE[m.l[k]]) l[k] = m.l[k]; });
+      Object.keys(m.h || {}).forEach(function (k) { var z = +m.h[k]; if (good(k) && l[k] && z > 0 && z <= 24) mh[k] = Math.round(z * 4) / 4; });
       var g = {}; Object.keys(m.g || {}).forEach(function (k) { if (good(k) && STATUS.indexOf(m.g[k]) > 0) g[k] = m.g[k]; });
-      tm.push({ n: txt(m.n, 60), l: l, g: g, i: /^[a-z0-9]{1,16}$/.test(m.i) ? m.i : '', p: /^[A-Za-z0-9_-]{1,8000}$/.test(m.p) ? m.p : '' });
+      tm.push({ n: txt(m.n, 60), l: l, h: mh, dh: typeof m.dh === 'number' && m.dh >= 1 && m.dh <= 24 ? m.dh : 8, g: g, i: /^[a-z0-9]{1,16}$/.test(m.i) ? m.i : '', p: /^[A-Za-z0-9_-]{1,8000}$/.test(m.p) ? m.p : '' });
     });
     r.wish = (Array.isArray(o.wish) ? o.wish : []).filter(function (w) { return w && good(w.a) && good(w.b) && w.a <= w.b; }).slice(0, 100)
       .map(function (w) { return { a: w.a, b: w.b, t: TYPE[w.t] ? w.t : 'annual', n: txt(w.n, 300) }; });
@@ -1321,6 +1365,29 @@
     r.rem = typeof o.rem === 'number' && o.rem >= 0 && o.rem <= 365 ? Math.round(o.rem) : 14; // days before a leave, 0 is off
     r.remAt = typeof o.remAt === 'number' && o.remAt >= 0 && o.remAt < 1440 ? Math.floor(o.remAt) : 540; // minutes after midnight, 540 is 9:00
     r.name = txt(o.name, 60);
+    var wd = Array.isArray(o.workDays) ? o.workDays.map(Number).filter(function (d, i, a) { return Number.isInteger(d) && d >= 0 && d <= 6 && a.indexOf(d) === i; }) : null;
+    if (!wd || !wd.length || wd.length > 7) wd = o.weekend === 'sun' ? [0,1,2,3,4,5] : (o.weekend === 'fri-sat' ? [0,1,2,3,6] : [0,1,2,3,4]);
+    r.workDays = wd;
+    r.dayHours = typeof o.dayHours === 'number' && o.dayHours >= 1 && o.dayHours <= 24 ? Math.round(o.dayHours * 2) / 2 : 8;
+    r.workStart = typeof o.workStart === 'number' && o.workStart >= 0 && o.workStart < 1440 ? Math.floor(o.workStart) : 540;
+    var ac = o.accrual; r.accrual = {}; TYPES.forEach(function (t) {
+      var a = ac && typeof ac === 'object' ? ac[t.id] : ac;
+      r.accrual[t.id] = ['yearly','monthly','biweekly'].indexOf(a) > -1 ? a : 'yearly';
+    });
+    r.accrualStart = good(o.accrualStart) ? o.accrualStart : key(new Date(now.getFullYear(), 0, 1));
+    r.teamSize = typeof o.teamSize === 'number' ? Math.max(1, Math.min(500, Math.floor(o.teamSize))) : 4;
+    r.minStaff = typeof o.minStaff === 'number' ? Math.max(0, Math.min(r.teamSize, Math.floor(o.minStaff))) : 1;
+    var ch = {}; Object.keys(o.customHolidays && typeof o.customHolidays === 'object' ? o.customHolidays : {}).slice(0, 1000).forEach(function (k) {
+      var v = o.customHolidays[k]; if (!good(k) || !v || typeof v !== 'object') return;
+      ch[k] = { name: txt(v.name, 100) || 'Company holiday', source: v.source === 'regional' ? 'regional' : 'company', repeat: !!v.repeat };
+    });
+    r.customHolidays = ch;
+    var lh = {}; Object.keys(o.leaveHours && typeof o.leaveHours === 'object' ? o.leaveHours : {}).forEach(function (k) {
+      var n = +o.leaveHours[k]; if (good(k) && n > 0 && n <= 24) lh[k] = Math.round(n * 4) / 4;
+    });
+    r.leaveHours = lh;
+    r.markMode = ['full','half','hours'].indexOf(o.markMode) > -1 ? o.markMode : 'full';
+    r.markHours = typeof o.markHours === 'number' && o.markHours > 0 && o.markHours <= r.dayHours ? Math.round(o.markHours * 4) / 4 : Math.min(4, r.dayHours);
     var c = o.tint; function hue(x) { return typeof x === 'number' && x >= 0 && x < 360 ? Math.round(x) % 360 : -1; }
     r.tint = c && typeof c === 'object' ? { l: hue(c.l), d: hue(c.d), t: c.t >= 0 && c.t <= 3 ? Math.floor(c.t) : 3 } : { l: -1, d: -1, t: 0 }; // color of each mode, -1 is the standard blue; t: which were chosen by hand (1 light, 2 dark)
     r.asked = w && good(w.a) && good(w.b) && w.a <= w.b ? { a: w.a, b: w.b } : null; // the period this person last asked a team about
@@ -1328,25 +1395,42 @@
     r.ask = q && good(q.a) && good(q.b) && q.a <= q.b ? { u: txt(q.u, 60), a: q.a, b: q.b, m: txt(q.m, 500) } : null;
   }
   function days(v) { var n = parseInt(v, 10); return (isNaN(n) || n < 0) ? 0 : Math.min(n, 365); }
+  function quota(v) { var n = parseFloat(v); return isNaN(n) || n < 0 ? 0 : Math.min(365, Math.round(n * 4) / 4); }
   function oneYear(b) { var o = {}; o[now.getFullYear()] = b; return o; }
   function cleanBals(o) {
     var r = {};
     Object.keys(o && typeof o === 'object' ? o : {}).forEach(function (y) {
       if (!/^20\d\d$/.test(y) || !o[y] || typeof o[y] !== 'object') return;
-      r[y] = {}; TYPES.forEach(function (t) { r[y][t.id] = days(o[y][t.id]); });
+      r[y] = {}; TYPES.forEach(function (t) { r[y][t.id] = quota(o[y][t.id]); });
     });
     return r;
   }
-  function cleanCarry(o) { var r = {}; TYPES.forEach(function (t) { r[t.id] = days(o && o[t.id]); }); return r; }
+  function cleanCarry(o) { var r = {}; TYPES.forEach(function (t) { r[t.id] = quota(o && o[t.id]); }); return r; }
   function balSource(y) { // the year whose numbers apply to year y
     var ys = Object.keys(S.bals).map(Number).sort(function (a, b) { return a - b; }), src = ys[0];
     ys.forEach(function (x) { if (x <= y) src = x; });
     return src;
   }
-  function balOf(t, y) { return S.bals[balSource(y)][t]; }
+  function balOf(t, y) {
+    var n = S.bals[balSource(y)][t];
+    var mode = S.accrual[t] || 'yearly';
+    if (y !== now.getFullYear() || mode === 'yearly') return n;
+    var today = parse(key(new Date())), start = parse(S.accrualStart);
+    if (start > today) return 0;
+    var first = new Date(y, 0, 1, 12); if (start > first) first = start;
+    if (mode === 'monthly') {
+      var count = 0, day = start.getDate();
+      function dueDay(yy, mm) { return new Date(yy, mm, Math.min(day, new Date(yy, mm + 1, 0).getDate()), 12); }
+      var d = dueDay(first.getFullYear(), first.getMonth()); if (d < first) d = dueDay(first.getFullYear(), first.getMonth() + 1);
+      while (d <= today && d.getFullYear() === y && count < 12) { count++; d = dueDay(d.getFullYear(), d.getMonth() + 1); }
+      return Math.round(n * count / 12 * 100) / 100;
+    }
+    var periods = Math.min(26, Math.floor((today - first) / (14 * 864e5)) + 1);
+    return Math.round(n * Math.max(0, periods) / 26 * 100) / 100;
+  }
   function setBal(t, y, v) {
-    if (!S.bals[y]) { var c = {}; TYPES.forEach(function (x) { c[x.id] = balOf(x.id, y); }); S.bals[y] = c; }
-    S.bals[y][t] = days(v);
+    if (!S.bals[y]) { var c = {}; TYPES.forEach(function (x) { c[x.id] = S.bals[balSource(y)][x.id]; }); S.bals[y] = c; }
+    S.bals[y][t] = quota(v);
   }
   var wantPack = ''; // a language this device prefers that still has to be downloaded
   if (!known(S.lang)) {
@@ -1367,6 +1451,7 @@
   else if (S.leaves && typeof S.leaves === 'object') {
     Object.keys(S.leaves).forEach(function (k) { leaveSet[k] = TYPE[S.leaves[k]] ? S.leaves[k] : 'annual'; });
   }
+  Object.keys(S.leaveHours).forEach(function (k) { if (!leaveSet[k]) delete S.leaveHours[k]; else S.leaveHours[k] = Math.min(S.dayHours, S.leaveHours[k]); });
   var anchor = null, selKey = null, scope = 'break', view = 'home';
 
   var sharedView = false, sharedName = '', joined = '', fromTeam = false; // fromTeam: a manager opened a saved answer from the Team page
@@ -1375,7 +1460,7 @@
     if (sharedView) return; pruneNotes(); // never overwrite the viewer's own saved plan while looking at a shared one
     try {
       localStorage.setItem(STORE, JSON.stringify({
-        bals: S.bals, carry: S.carry, count: S.count, active: S.active, maxDays: S.maxDays, setup: S.setup, weekend: S.weekend, offset: S.offset, leaves: leaveSet, hol: S.hol, theme: S.theme, country: S.country, lang: S.lang,
+        bals: S.bals, carry: S.carry, count: S.count, active: S.active, maxDays: S.maxDays, setup: S.setup, weekend: S.weekend, workDays: S.workDays, dayHours: S.dayHours, workStart: S.workStart, accrual: S.accrual, accrualStart: S.accrualStart, teamSize: S.teamSize, minStaff: S.minStaff, markMode: S.markMode, markHours: S.markHours, leaveHours: S.leaveHours, customHolidays: S.customHolidays, offset: S.offset, leaves: leaveSet, hol: S.hol, theme: S.theme, country: S.country, lang: S.lang,
         notes: S.notes, wish: S.wish, carryEnd: S.carryEnd, rem: S.rem, remAt: S.remAt, name: S.name, ask: S.ask, team: S.team, asked: S.asked, uid: S.uid, tint: S.tint
       }));
     } catch (e) {}
@@ -1393,10 +1478,10 @@
   function span(a, b) { return short(a) + ' – ' + short(b); }
 
   function isWeekend(d) {
-    var w = dow(d);
-    if (S.weekend === 'sun') return w === 6;
-    if (S.weekend === 'fri-sat') return w === 4 || w === 5;
-    return w >= 5;
+    return S.workDays.indexOf(dow(d)) < 0;
+  }
+  function workDaysFor(weekend) {
+    return weekend === 'sun' ? [0,1,2,3,4,5] : (weekend === 'fri-sat' ? [0,1,2,3,6] : [0,1,2,3,4]);
   }
 
   /* ---------- Holidays ---------- */
@@ -1603,9 +1688,44 @@
     ensureYear(d.getFullYear());
     var k = key(d), o = S.hol[k], b = H[k];
     if (o === false) return null;
+    var custom = S.customHolidays[k];
+    if (!custom) Object.keys(S.customHolidays).some(function (ck) {
+      var c = S.customHolidays[ck]; if (c.repeat && ck.slice(5) === k.slice(5) && ck.slice(0, 4) <= k.slice(0, 4)) { custom = c; return true; } return false;
+    });
+    if (custom) {
+      var customName = custom.name;
+      if (b && b.name && customName.indexOf(b.name) < 0) customName += ' / ' + b.name;
+      return { name: customName, approx: !!(b && b.approx), note: custom.source === 'regional' ? 'Regional holiday' : 'Company holiday', custom: true };
+    }
     // true = added by the user, or a tentative lunar holiday the user has confirmed
     if (o === true) return { name: b ? b.name : 'Custom holiday', approx: false, note: b ? b.note : '', confirmed: !!(b && b.approx) };
     return b || null;
+  }
+  function importHolidayIcs(text, source) {
+    text = text.replace(/\r\n[ \t]|\n[ \t]/g, '').replace(/\r/g, '\n');
+    var lines = text.split('\n'), events = [], curEvent = null, count = 0;
+    lines.forEach(function (line) {
+      if (line === 'BEGIN:VEVENT') { curEvent = {}; return; }
+      if (line === 'END:VEVENT') { if (curEvent) events.push(curEvent); curEvent = null; return; }
+      if (!curEvent) return;
+      var p = line.indexOf(':'); if (p < 1) return;
+      var lhs = line.slice(0, p), keyName = lhs.split(';')[0].toUpperCase(), val = line.slice(p + 1);
+      if (keyName === 'SUMMARY') curEvent.name = val.replace(/\\n/gi, ' ').replace(/\\,/g, ',').replace(/\\;/g, ';').replace(/\\\\/g, '\\');
+      else if (keyName === 'DTSTART') { curEvent.a = val; curEvent.allDay = /;VALUE=DATE/i.test(lhs) || /^\d{8}$/.test(val); }
+      else if (keyName === 'DTEND') curEvent.b = val;
+      else if (keyName === 'RRULE') curEvent.repeat = /(?:^|;)FREQ=YEARLY(?:;|$)/i.test(val);
+    });
+    function dateOf(v) { var m = /^(\d{4})(\d\d)(\d\d)/.exec(v || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3], 12) : null; }
+    events.slice(0, 500).forEach(function (ev) {
+      var a = dateOf(ev.a), end = dateOf(ev.b || ''), name = txt(ev.name || 'Holiday', 100);
+      if (!a || !ev.allDay || !good(key(a))) return;
+      var daysLong = end ? Math.max(1, Math.min(14, Math.round((end - a) / 864e5))) : 1;
+      for (var j = 0; j < daysLong && count < 1000; j++) {
+        var d = addDays(a, j);
+        if (addCustomHoliday(key(d), daysLong > 1 ? name + (j ? ' (Day ' + (j + 1) + ')' : '') : name, source, ev.repeat)) count++;
+      }
+    });
+    resetHolidayCache(); pruneLeaves(); return count;
   }
   function isTent(d) { var i = holidayInfo(d); return !!(i && i.approx); }
 
@@ -1623,7 +1743,13 @@
     return Object.keys(leaveSet).filter(function (k) { return status(parse(k)) === 'leave'; }).sort();
   }
   function pruneLeaves() {
-    Object.keys(leaveSet).forEach(function (k) { if (status(parse(k)) !== 'leave') delete leaveSet[k]; });
+    Object.keys(leaveSet).forEach(function (k) { if (status(parse(k)) !== 'leave') { delete leaveSet[k]; delete S.leaveHours[k]; } });
+  }
+  function leaveFraction(k) { return leaveSet[k] ? (S.leaveHours[k] ? Math.min(1, S.leaveHours[k] / S.dayHours) : 1) : 0; }
+  function applyMark(k, t) {
+    leaveSet[k] = t;
+    if (S.markMode === 'full') delete S.leaveHours[k];
+    else S.leaveHours[k] = Math.min(S.dayHours, S.markMode === 'half' ? S.dayHours / 2 : S.markHours);
   }
   function countable(d, t) { // a free day that uses up leave of type t when it falls between two leave days
     return S.count[t] === 'all' ? isOff(d) : (S.count[t] === 'hol' && !!holidayInfo(d) && !isWeekend(d));
@@ -1636,13 +1762,13 @@
         while (key(d) !== k) { if (!isOff(d)) { joined = false; break; } if (countable(d, leaveSet[prev])) mid.push([key(d), leaveSet[prev]]); d = addDays(d, 1); }
         if (joined) out = out.concat(mid);
       }
-      out.push([k, leaveSet[k]]); prev = k;
+      out.push([k, leaveSet[k], leaveFraction(k)]); prev = k;
     });
     return out;
   }
   function usedCounts(y) {
     var c = {}; TYPES.forEach(function (t) { c[t.id] = 0; });
-    charged().forEach(function (x) { if (+x[0].slice(0, 4) === y) c[x[1]]++; });
+    charged().forEach(function (x) { if (+x[0].slice(0, 4) === y) c[x[1]] += x[2] || 1; });
     return c;
   }
   function expiryOf(y) { return S.carryEnd ? key(new Date(y, S.carryEnd, 0, 12)) : ''; } // last day to use carried days
@@ -1653,7 +1779,7 @@
   }
   function usedByYear(t) {
     var u = {};
-    charged().forEach(function (x) { if (x[1] === t) addUsed(u, x[0], 1); });
+    charged().forEach(function (x) { if (x[1] === t) addUsed(u, x[0], x[2] || 1); });
     return u;
   }
   /* Days left in year y, given the days used per year. Starts at the first year with its own balance and
@@ -1698,7 +1824,7 @@
     var typ = S.active, avail = {}, U = usedByYear(S.active);
     charged().forEach(function (x) {
       var dt = parse(x[0]);
-      if (x[1] === typ && dt >= from && dt <= to) addUsed(U, x[0], -1);
+      if (x[1] === typ && dt >= from && dt <= to) addUsed(U, x[0], -(x[2] || 1));
     });
     for (var yy = from.getFullYear(); yy <= addDays(to, 31).getFullYear(); yy++) avail[yy] = Math.max(0, leftOf(typ, yy, U));
     function fits(plus) { // no year may go over because of this break, also not through fewer carried days
@@ -1920,11 +2046,13 @@
       var d = new Date(y, m, i, 12), k = key(d), st = status(d);
       var tent = st === 'hol' && isTent(d);
       var lt = st === 'leave' ? leaveSet[k] : null;
-      var label = st === 'leave' ? '<span class="lg">' + T(TYPE[lt].name) + '</span><span class="sm">' + T(TYPE[lt].sm) + '</span>'
+      var label = st === 'leave' ? '<span class="lg">' + T(TYPE[lt].name) + (S.leaveHours[k] ? ' ' + S.leaveHours[k] + 'h' : '') + '</span><span class="sm">' + (S.leaveHours[k] ? S.leaveHours[k] + 'h' : T(TYPE[lt].sm)) + '</span>'
                 : (st === 'hol' ? (tent ? '<span class="lg">' + T('Tentative') + '</span><span class="sm">' + T('Tent.') + '</span>' : T('Holiday')) : '');
-      var cls = 'day' + (st !== 'work' ? ' s-' + st : '') + (lt ? ' lt-' + lt : '') + (tent ? ' tent' : '') + (k === todayKey ? ' today' : '') + (anchor === k ? ' anchor' : '');
+      var cls = 'day' + (st !== 'work' ? ' s-' + st : '') + (lt ? ' lt-' + lt + (S.leaveHours[k] ? ' partial' : '') : '') + (tent ? ' tent' : '') + (k === todayKey ? ' today' : '') + (anchor === k ? ' anchor' : '');
       var nice = { work: T('Work'), leave: lt ? LV(lt) : '', hol: T('Public holiday'), wknd: T('Weekend') }[st];
       if (tent) nice = T('Public holiday') + ', ' + T('Tentative');
+      if (lt && S.leaveHours[k]) nice += ', ' + S.leaveHours[k] + ' hours';
+      if (lt && S.leaveHours[k]) nice += ', ' + S.leaveHours[k] + ' hours';
       h += '<button class="' + cls + '" data-key="' + k + '" aria-label="' + long(d) + ', ' + nice + '">' +
            '<span class="n">' + i + '</span><span class="t">' + label + '</span></button>';
     }
@@ -1948,9 +2076,9 @@
     var out = [], last = null;
     charged().forEach(function (x) {
       var d = parse(x[0]);
-      if (last && d <= last.end) { last.used++; return; }
+      if (last && d <= last.end) { last.used += x[2] || 1; return; }
       var b = blockAround(d);
-      last = { start: b.start, end: b.end, len: b.len, used: 1 };
+      last = { start: b.start, end: b.end, len: b.len, used: x[2] || 1 };
       out.push(last);
     });
     return out;
@@ -1962,20 +2090,21 @@
     return best;
   }
   function buildPlan(best) {
-    var lv = charged(), over = [], typeOf = {};
-    lv.forEach(function (x) { typeOf[x[0]] = x[1]; });
+    var lv = charged(), over = [], typeOf = {}, amountOf = {};
+    lv.forEach(function (x) { typeOf[x[0]] = x[1]; amountOf[x[0]] = x[2] || 1; });
     lv = lv.map(function (x) { return x[0]; });
     var back = addDays(best.end, 1);
     var inKeys = lv.filter(function (k) { var d = parse(k); return d >= best.start && d <= best.end; });
     // plan = the block plus one workday before and the return day after (used by the exports)
-    var plan = { start: best.start, end: best.end, len: best.len, back: back, leaves: inKeys, used: inKeys.length,
-                 over: over, typeOf: typeOf, extra: inKeys.filter(function (k) { return !leaveSet[k] || status(parse(k)) !== 'leave'; }).length,
+    var planUsed = inKeys.reduce(function (n, k) { return n + (amountOf[k] || 1); }, 0);
+    var plan = { start: best.start, end: best.end, len: best.len, back: back, leaves: inKeys, used: planUsed,
+                 over: over, typeOf: typeOf, amountOf: amountOf, extra: inKeys.filter(function (k) { return !leaveSet[k] || status(parse(k)) !== 'leave'; }).length,
                  byType: {}, tent: [], hols: [], days: [], note: metaOf(best).t };
     for (var oy = best.start.getFullYear(); oy <= best.end.getFullYear(); oy++) TYPES.forEach(function (t) {
       var r = remainingOf(t.id, oy);
       if (!sharedView && r < 0 && inKeys.some(function (k) { return +k.slice(0, 4) === oy && typeOf[k] === t.id; })) over.push(T('{t} {y} by {n}', { t: T(t.name), y: oy, n: -r }));
     });
-    inKeys.forEach(function (k) { plan.byType[typeOf[k]] = (plan.byType[typeOf[k]] || 0) + 1; });
+    inKeys.forEach(function (k) { plan.byType[typeOf[k]] = (plan.byType[typeOf[k]] || 0) + (amountOf[k] || 1); });
     var cd = addDays(best.start, -1), guard = 0;
     while (cd <= back && guard++ < 900) {
       var st = status(cd), tn = st === 'hol' && isTent(cd), inb = cd >= best.start && cd <= best.end;
@@ -2065,7 +2194,7 @@
       var st = status(d);
       if (st === 'hol') { o.hols++; if (isTent(d)) o.tent = true; }
     }
-    charged().forEach(function (x) { if (+x[0].slice(0, 4) === y) { o.byType[x[1]] = (o.byType[x[1]] || 0) + 1; o.used++; } });
+    charged().forEach(function (x) { if (+x[0].slice(0, 4) === y) { o.byType[x[1]] = (o.byType[x[1]] || 0) + (x[2] || 1); o.used += x[2] || 1; } });
     o.breaks = allBreaks().filter(function (b) { return b.start.getFullYear() === y || b.end.getFullYear() === y; });
     return o;
   }
@@ -2121,7 +2250,7 @@
     $('carry').innerHTML = TYPES.map(function (t) {
       return '<div class="bal-row" style="cursor:default;--c:var(--c-' + t.id + ')"><span class="dot"></span><div class="bn"><b>' + T(t.name) + '</b><small id="cs-' + t.id + '"></small></div>' +
              '<div class="step"><button type="button" data-step="-1" aria-label="' + T('One day fewer') + '">−</button>' +
-             '<input type="number" inputmode="numeric" min="0" max="365" id="ci-' + t.id + '" aria-label="' + LV(t.id) + ': ' + T('Carry over to next year') + '">' +
+             '<input type="number" inputmode="decimal" min="0" max="365" step="0.25" id="ci-' + t.id + '" aria-label="' + LV(t.id) + ': ' + T('Carry over to next year') + '">' +
              '<button type="button" data-step="1" aria-label="' + T('One day more') + '">+</button></div></div>';
     }).join('');
     $('count').innerHTML = TYPES.map(function (t) {
@@ -2132,9 +2261,15 @@
       return '<div class="bal-row" data-t="' + t.id + '" role="radio" aria-checked="false" style="--c:var(--c-' + t.id + ')">' +
              '<span class="dot"></span><div class="bn"><b>' + T(t.name) + '</b><small id="bs-' + t.id + '"></small></div>' +
              '<div class="step"><button type="button" data-step="-1" aria-label="' + T('One day fewer') + '">−</button>' +
-             '<input type="number" inputmode="numeric" min="0" max="365" id="bi-' + t.id + '" aria-label="' + LV(t.id) + '">' +
+             '<input type="number" inputmode="decimal" min="0" max="365" step="0.25" id="bi-' + t.id + '" aria-label="' + LV(t.id) + '">' +
              '<button type="button" data-step="1" aria-label="' + T('One day more') + '">+</button></div></div>';
     }).join('');
+    $('accrualTypes').innerHTML = TYPES.map(function (t) {
+      return '<div class="field"><label class="f" for="acc-' + t.id + '">' + T(t.name) + '</label><select id="acc-' + t.id + '"><option value="yearly">All at the start of the year</option><option value="monthly">Monthly</option><option value="biweekly">Every 2 weeks</option></select></div>';
+    }).join('');
+  }
+  function buildWorkDays() {
+    $('workDays').innerHTML = WD.map(function (d, i) { return '<button type="button" data-dow="' + i + '" aria-pressed="false">' + WD2[i] + '</button>'; }).join('');
   }
   function renderBalances() {
     var counts = usedCounts(S.year), src = balSource(S.year);
@@ -2142,7 +2277,7 @@
     $('balNote').textContent = (src !== S.year ? T('{y} uses your {z} numbers until you change them.', { y: S.year, z: src }) + ' ' : '') + T('Enter the days your employer gives you for the year. Carried days are added for you.');
     TYPES.forEach(function (t) {
       var row = document.querySelector('.bal-row[data-t="' + t.id + '"]');
-      var used = counts[t.id], own = balOf(t.id, S.year), total = totalOf(t.id, S.year), sm = $('bs-' + t.id), inp = $('bi-' + t.id);
+      var used = counts[t.id], own = balOf(t.id, S.year), annual = S.bals[src][t.id], total = totalOf(t.id, S.year), sm = $('bs-' + t.id), inp = $('bi-' + t.id);
       var pt = partsOf(t.id, S.year, usedByYear(t.id)), left = Math.max(0, total - used), go = Math.min(Math.max(0, pt.own), S.carry[t.id]), ci = $('ci-' + t.id);
       $('cs-' + t.id).textContent = !S.carry[t.id] ? T('Nothing carried over') : T('{y} unused: {n}. Carried: {c}. Lost: {l}', { y: S.year, n: left, c: go, l: left - go });
       if (document.activeElement !== ci) ci.value = S.carry[t.id];
@@ -2150,8 +2285,22 @@
       row.setAttribute('aria-checked', S.active === t.id ? 'true' : 'false');
       if (used > total) { sm.textContent = T('Over by {n} ({u} used of {t})', { n: used - total, u: used, t: total }); sm.className = 'bad'; }
       else { sm.textContent = T('{n} left of {t}', { n: total - used, t: total }) + (used ? ' · ' + T('{n} used', { n: used }) : '') + (total > own ? ' · ' + T('includes {n} from {y}', { n: total - own, y: S.year - 1 }) : '') + (pt.carried ? ' · ' + T('use {n} by {d}', { n: pt.carried, d: short(parse(expiryOf(S.year))) }) : ''); sm.className = ''; }
-      if (document.activeElement !== inp) inp.value = own;
+      if (document.activeElement !== inp) inp.value = annual;
     });
+  }
+  function renderFeatureControls() {
+    selWeekend.value = ['sat-sun','sun','fri-sat'].indexOf(S.weekend) > -1 ? S.weekend : 'custom';
+    Array.prototype.forEach.call($('workDays').children, function (b) { b.setAttribute('aria-pressed', S.workDays.indexOf(+b.getAttribute('data-dow')) > -1 ? 'true' : 'false'); });
+    $('dayHours').value = S.dayHours; $('workStart').value = pad(Math.floor(S.workStart / 60)) + ':' + pad(S.workStart % 60);
+    var gradual = false;
+    TYPES.forEach(function (t) { $('acc-' + t.id).value = S.accrual[t.id] || 'yearly'; if (S.accrual[t.id] !== 'yearly') gradual = true; });
+    $('accrualStartBox').hidden = !gradual; $('accrualStart').value = S.accrualStart;
+    $('accrualHint').textContent = 'Yearly amounts in Leave balances stay as the full entitlement. Monthly and biweekly rules show only the amount accrued so far in the current year.';
+    $('teamSize').value = S.teamSize; $('minStaff').value = S.minStaff;
+    $('portionBox').hidden = S.mode === 'holiday' || sharedView;
+    Array.prototype.forEach.call($('portionSeg').children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-portion') === S.markMode ? 'true' : 'false'); });
+    $('markHoursBox').hidden = S.markMode !== 'hours'; $('markHours').max = S.dayHours; $('markHours').value = Math.min(S.markHours, S.dayHours);
+    $('portionHint').textContent = S.markMode === 'full' ? 'New dates will use a full ' + S.dayHours + '-hour workday.' : (S.markMode === 'half' ? 'New dates will use half a workday (' + S.dayHours / 2 + ' hours).' : 'New dates will use ' + Math.min(S.markHours, S.dayHours) + ' hours per selected working day.');
   }
   function buildTypeBar() {
     $('typeBar').innerHTML = TYPES.map(function (t) {
@@ -2177,7 +2326,7 @@
     selMonth.value = S.month;
     selYear.value = S.year;
     selCountry.value = S.country;
-    selWeekend.value = S.weekend;
+    renderFeatureControls();
     selOffset.value = String(S.offset);
     $('selExp').value = S.carryEnd; if (document.activeElement !== $('remN')) $('remN').value = S.rem; if (document.activeElement !== $('remT')) $('remT').value = pad(Math.floor(S.remAt / 60)) + ':' + pad(S.remAt % 60);
     TYPES.forEach(function (t) { $('ct-' + t.id).value = S.count[t.id]; });
@@ -2210,7 +2359,7 @@
     renderSuggestions();
     renderHome();
     if (view === 'year') renderYear();
-    if (view === 'settings') renderTint();
+    if (view === 'settings') { renderTint(); renderCustomHolidays(); }
     renderTracker(); renderTeam(); fitTabs();
   }
 
@@ -2250,9 +2399,9 @@
     var added = 0, c = a, guard = 0;
     while (c <= b && guard++ < 800) {
       if (status(c) === 'work') {
-        leaveSet[key(c)] = type;
-        if (remainingOf(type, c.getFullYear()) < 0) { delete leaveSet[key(c)]; return { added: added, stopped: c.getFullYear() }; }
-        added++;
+        applyMark(key(c), type);
+        if (remainingOf(type, c.getFullYear()) < 0) { delete leaveSet[key(c)]; delete S.leaveHours[key(c)]; return { added: added, stopped: c.getFullYear() }; }
+        added += leaveFraction(key(c));
       }
       c = addDays(c, 1);
     }
@@ -2274,7 +2423,7 @@
         msg = next === true ? T('{d} marked as holiday', { d: short(d) }) : T('{d} is no longer a holiday', { d: short(d) });
       }
       if (next === undefined) delete S.hol[k]; else S.hol[k] = next;
-      if (holidayInfo(d)) delete leaveSet[k];
+      if (holidayInfo(d)) { delete leaveSet[k]; delete S.leaveHours[k]; }
       save(); renderAll();
       toast(msg);
       return;
@@ -2288,7 +2437,7 @@
         while (c0 <= bk.end && g0++ < 900) {
           var k0 = key(c0);
           if (leaveSet[k0] === typ0 && status(c0) === 'leave') {
-            if (c0.getFullYear() === S.year && c0.getMonth() === S.month) { delete leaveSet[k0]; removed++; } else kept++;
+            if (c0.getFullYear() === S.year && c0.getMonth() === S.month) { delete leaveSet[k0]; delete S.leaveHours[k0]; removed++; } else kept++;
           }
           c0 = addDays(c0, 1);
         }
@@ -2308,12 +2457,12 @@
       return;
     }
     // tap mode: toggle a single day
-    if (st === 'leave') { delete leaveSet[k]; }
+    if (st === 'leave') { delete leaveSet[k]; delete S.leaveHours[k]; }
     else if (st === 'work') {
       var dy = d.getFullYear();
-      leaveSet[k] = S.active;
+      applyMark(k, S.active);
       if (remainingOf(S.active, dy) < 0) { // joining two leave days can also use the holiday between them
-        delete leaveSet[k];
+        delete leaveSet[k]; delete S.leaveHours[k];
         toast(T('No {t} left for {y}.', { t: LV(S.active), y: dy }), T('Change balance'), function () { open('settings'); });
         return;
       }
@@ -2404,7 +2553,7 @@
   $('bal').addEventListener('change', function (e) {
     var id = e.target.id || '';
     if (id.indexOf('bi-') !== 0) return;
-    var t = id.slice(3), n = parseInt(e.target.value, 10);
+    var t = id.slice(3), n = quota(e.target.value);
     setBal(t, S.year, n);
     e.target.value = balOf(t, S.year);
     save(); renderAll();
@@ -2412,7 +2561,7 @@
   $('carry').addEventListener('change', function (e) {
     var t = (e.target.id || '').slice(3);
     if (!TYPE[t]) return;
-    S.carry[t] = days(e.target.value); e.target.value = S.carry[t];
+    S.carry[t] = quota(e.target.value); e.target.value = S.carry[t];
     save(); renderAll();
   });
   $('bal').addEventListener('focusin', function (e) {
@@ -2423,7 +2572,9 @@
   var holdT = null, held = false;
   function stepBtn(e) { return e.target.closest ? e.target.closest('[data-step]') : null; }
   function step(b) {
-    var inp = b.parentNode.querySelector('input'), v = Math.max(0, Math.min(365, days(inp.value) + +b.getAttribute('data-step')));
+    var inp = b.parentNode.querySelector('input'), inc = +(inp.step || 1), cur = parseFloat(inp.value) || 0;
+    var v = Math.max(0, Math.min(365, Math.round((cur + +b.getAttribute('data-step') * inc) / inc) * inc));
+    v = Math.round(v * 100) / 100;
     if (String(v) === inp.value) return;
     inp.value = v;
     var ev = document.createEvent('Event'); ev.initEvent('change', true, false); inp.dispatchEvent(ev);
@@ -2449,8 +2600,8 @@
     S.mode = b.getAttribute('data-mode'); anchor = null; renderAll();
   });
 
-  $('bClear').addEventListener('click', function () { var u = undoer(); leaveSet = {}; anchor = null; save(); renderAll(); toast(T('All leaves cleared'), T('Undo'), u); });
-  $('bResetHol').addEventListener('click', function () { var u = undoer(); S.hol = {}; pruneLeaves(); save(); renderAll(); toast(T('Custom holidays reset'), T('Undo'), u); });
+  $('bClear').addEventListener('click', function () { var u = undoer(); leaveSet = {}; S.leaveHours = {}; anchor = null; save(); renderAll(); toast(T('All leaves cleared'), T('Undo'), u); });
+  $('bResetHol').addEventListener('click', function () { var u = undoer(); S.hol = {}; S.customHolidays = {}; pruneLeaves(); resetHolidayCache(); save(); renderAll(); toast(T('Custom holidays reset'), T('Undo'), u); });
 
   // the last year whose holiday list was checked against a published one, unless the country has its own "checked"
   var CHECKED = 2026;
@@ -2462,7 +2613,7 @@
     $('yNote2').textContent = t; $('yNote2').hidden = !t;
     updateReportLink();
   }
-  var REPO = 'naramarham/leave-planner'; // set this to your GitHub "owner/repo" to show the report link
+  var REPO = 'haroondhanyal/Leave-Planner-Lite'; // set this to your GitHub "owner/repo" to show the report link
   function apkUrl() { return 'https://github.com/' + REPO + '/raw/main/download/leave-planner.apk'; }
   function updateReportLink() {
     var ok = REPO.indexOf('YOUR-USERNAME') < 0;
@@ -2480,16 +2631,78 @@
       (EN ? '' : '<br><br>' + T('Country details (in English):') + '<br><span lang="en" dir="ltr" style="display:block;text-align:left">' + esc(cur().note) + '</span>');
   }
   function setCountry(c) {
-    S.country = c; S.weekend = cur().weekend; S.offset = cur().offset; S.hol = {};
+    S.country = c; S.weekend = cur().weekend; S.workDays = workDaysFor(S.weekend); S.offset = cur().offset; S.hol = {};
     resetHolidayCache(); pruneLeaves(); applyCountryText(); save(); renderAll();
   }
   selCountry.addEventListener('change', function () {
     var u = undoer();
     setCountry(selCountry.value);
-    toast(T('{c} holidays loaded. Custom holidays were reset.', { c: CN(S.country) }), T('Undo'), u);
+    toast(T('{c} holidays loaded. Company holidays were kept.', { c: CN(S.country) }), T('Undo'), u);
   });
   $('count').addEventListener('change', function (e) { S.count[e.target.id.slice(3)] = e.target.value; save(); renderAll(); });
-  selWeekend.addEventListener('change', function () { S.weekend = selWeekend.value; pruneLeaves(); save(); renderAll(); });
+  selWeekend.addEventListener('change', function () { if (selWeekend.value === 'custom') { S.weekend = 'custom'; } else { S.weekend = selWeekend.value; S.workDays = workDaysFor(S.weekend); pruneLeaves(); } save(); renderAll(); });
+  $('workDays').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-dow]') : null; if (!b) return;
+    var d = +b.getAttribute('data-dow'), a = S.workDays.slice(), i = a.indexOf(d);
+    if (i > -1 && a.length === 1) { toast('Choose at least one working day.'); return; }
+    if (i > -1) a.splice(i, 1); else a.push(d);
+    S.workDays = a.sort(); S.weekend = 'custom'; pruneLeaves(); save(); renderAll();
+  });
+  $('dayHours').addEventListener('change', function () {
+    var n = +this.value; S.dayHours = Math.max(1, Math.min(24, Math.round((isFinite(n) ? n : 8) * 2) / 2));
+    Object.keys(S.leaveHours).forEach(function (k) { S.leaveHours[k] = Math.min(S.dayHours, S.leaveHours[k]); });
+    S.markHours = Math.min(S.markHours, S.dayHours); save(); renderAll();
+  });
+  $('workStart').addEventListener('change', function () { var m = /^(\d\d?):(\d\d)$/.exec(this.value); if (m && +m[1] < 24 && +m[2] < 60) S.workStart = +m[1] * 60 + +m[2]; save(); renderAll(); });
+  $('accrualTypes').addEventListener('change', function (e) {
+    var t = (e.target.id || '').slice(4); if (!TYPE[t]) return;
+    S.accrual[t] = e.target.value; save(); renderAll();
+  });
+  $('accrualStart').addEventListener('change', function () { if (good(this.value)) S.accrualStart = this.value; save(); renderAll(); });
+  $('teamSize').addEventListener('change', function () { S.teamSize = Math.max(1, Math.min(500, Math.floor(+this.value || 1))); S.minStaff = Math.min(S.minStaff, S.teamSize); save(); renderAll(); });
+  $('minStaff').addEventListener('change', function () { S.minStaff = Math.max(0, Math.min(S.teamSize, Math.floor(+this.value || 0))); save(); renderAll(); });
+  $('portionSeg').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-portion]') : null; if (!b) return; S.markMode = b.getAttribute('data-portion'); save(); renderAll(); });
+  $('markHours').addEventListener('change', function () { var n = +this.value; S.markHours = Math.max(0.25, Math.min(S.dayHours, Math.round((isFinite(n) ? n : 4) * 4) / 4)); save(); renderAll(); });
+  function renderCustomHolidays() {
+    var keys = Object.keys(S.customHolidays).sort();
+    $('customHolList').innerHTML = keys.length ? '<p class="hint">Saved holidays</p>' + keys.map(function (k) {
+      var h = S.customHolidays[k]; return '<div class="tk"><b>' + esc(h.name) + '</b><small>' + long(parse(k)) + ' · ' + T(h.source === 'regional' ? 'Regional' : 'Company') + (h.repeat ? ' · Every year' : '') + '</small><button class="btn" type="button" data-custom-hol-remove="' + k + '">' + T('Remove') + '</button></div>';
+    }).join('') : '';
+  }
+  function addCustomHoliday(k, name, source, repeat) {
+    if (!good(k) || !name) return false;
+    S.customHolidays[k] = { name: txt(name, 100), source: source === 'regional' ? 'regional' : 'company', repeat: !!repeat }; return true;
+  }
+  $('addCustomHol').addEventListener('click', function () {
+    var k = $('customHolDate').value, name = txt($('customHolName').value.trim(), 100);
+    if (!good(k) || !name) { toast('Choose a date and enter a holiday name.'); return; }
+    addCustomHoliday(k, name, $('customHolSource').value, $('customHolRepeat').checked); $('customHolName').value = '';
+    pruneLeaves(); save(); renderAll(); toast('Holiday added.');
+  });
+  $('customHolList').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-custom-hol-remove]') : null; if (!b) return;
+    delete S.customHolidays[b.getAttribute('data-custom-hol-remove')]; pruneLeaves(); save(); renderAll();
+  });
+  $('importHolBtn').addEventListener('click', function () { $('importHolFile').click(); });
+  $('exportHolBtn').addEventListener('click', function () {
+    var keys = Object.keys(S.customHolidays).sort(); if (!keys.length) { toast('Add or import a holiday first.'); return; }
+    var lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Leave Planner//EN','CALSCALE:GREGORIAN'];
+    function foldHoliday(line) { var out = '', part = '', bytes = 0; Array.from(line).forEach(function (c) { var n = unescape(encodeURIComponent(c)).length; if (bytes + n > 73) { out += part + '\r\n '; part = ''; bytes = 1; } part += c; bytes += n; }); return out + part; }
+    keys.forEach(function (k) { var h = S.customHolidays[k], d = parse(k), escName = h.name.replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n');
+      lines.push('BEGIN:VEVENT','UID:' + k.replace(/-/g, '') + '-custom@leave-planner','DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z','DTSTART;VALUE=DATE:' + k.replace(/-/g, ''),'DTEND;VALUE=DATE:' + key(addDays(d, 1)).replace(/-/g, ''),'SUMMARY:' + escName,'CATEGORIES:' + h.source.toUpperCase());
+      if (h.repeat) lines.push('RRULE:FREQ=YEARLY');
+      lines.push('END:VEVENT');
+    });
+    lines.push('END:VCALENDAR'); saveBlob(new Blob([lines.map(foldHoliday).join('\r\n') + '\r\n'], { type: 'text/calendar' }), 'leave-planner-holidays.ics');
+    if (!APP) toast(IN_APK ? T('Check your Downloads. If nothing is there, use Copy backup code.') : T('Saved to your downloads'));
+  });
+  $('importHolFile').addEventListener('change', function () {
+    var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+    if (f.size > 3e6) { toast('That calendar file is too large. Choose a file under 3 MB.'); return; }
+    var rd = new FileReader(); rd.onerror = function () { toast(T('Could not read that file')); };
+    rd.onload = function () { var n = importHolidayIcs(String(rd.result || ''), $('customHolSource').value); save(); renderAll(); toast(n ? n + ' holidays imported.' : 'No all-day holidays found in that calendar.'); };
+    rd.readAsText(f);
+  });
   selOffset.addEventListener('change', function () { S.offset = +selOffset.value; resetHolidayCache(); pruneLeaves(); save(); renderAll(); });
 
   $('maxSeg').addEventListener('click', function (e) {
@@ -2507,9 +2720,9 @@
     // replace the active type's leaves in this part of the calendar with the suggested ones
     Object.keys(leaveSet).forEach(function (k) {
       var dt = parse(k);
-      if (leaveSet[k] === S.active && dt >= s.scope.from && dt <= s.scope.to) delete leaveSet[k];
+      if (leaveSet[k] === S.active && dt >= s.scope.from && dt <= s.scope.to) { delete leaveSet[k]; delete S.leaveHours[k]; }
     });
-    s.leaves.forEach(function (k) { leaveSet[k] = S.active; });
+    s.leaves.forEach(function (k) { leaveSet[k] = S.active; delete S.leaveHours[k]; });
     selKey = s.leaves[0];
     save(); open('calendar');
     toast(T('Applied: {o}, back {b}', { o: offText(s.len), b: long(s.back) }), T('Undo'), u);
@@ -2560,7 +2773,7 @@
     var t = offText(p.len) + ': ' + span(p.start, p.end) + '\n';
     TYPES.forEach(function (ty) {
       var ks = p.leaves.filter(function (k) { return p.typeOf[k] === ty.id; });
-      if (ks.length) t += LV(ty.id) + ' (' + ks.length + '): ' + (ks.length > 14 ? short(parse(ks[0])) + ' – ' + short(parse(ks[ks.length - 1])) : ks.map(function (k) { return short(parse(k)); }).join(', ')) + '\n';
+      if (ks.length) t += LV(ty.id) + ' (' + N(ks.reduce(function (n, k) { return n + (p.amountOf[k] || 1); }, 0), 'leave day') + '): ' + (ks.length > 14 ? short(parse(ks[0])) + ' – ' + short(parse(ks[ks.length - 1])) : ks.map(function (k) { return short(parse(k)) + (S.leaveHours[k] ? ' (' + S.leaveHours[k] + 'h)' : ''); }).join(', ')) + '\n';
     });
     if (p.extra) t += T('Leave days that fall on holidays or weekends: {n}.', { n: p.extra }) + '\n';
     if (p.hols.length) t += T('Public holidays') + ': ' + p.hols.map(function (h) { return short(h.d) + ' ' + h.name + (h.tent ? ' (' + T('Tentative') + ')' : ''); }).join('; ') + '\n';
@@ -2571,7 +2784,7 @@
     return t;
   }
   function dayLabel(day, short3) {
-    if (day.st === 'leave') return T(short3 ? TYPE[day.lt].sm : TYPE[day.lt].name);
+    if (day.st === 'leave') return T(short3 ? TYPE[day.lt].sm : TYPE[day.lt].name) + (S.leaveHours[key(day.d)] ? ' ' + S.leaveHours[key(day.d)] + 'h' : '');
     if (day.st === 'hol') return day.tent ? T('Tent.') : T('Holiday');
     return day.st === 'wknd' ? T('Weekend') : T('Work');
   }
@@ -2701,6 +2914,7 @@
 
   function icsDoc(list, extra) { // extra: single-day events, [{ d: date, t: title }] // all-day events, one per break. DTEND is the day after, as the format requires
     function dt(d) { return key(d).replace(/-/g, ''); }
+    function local(d, mins) { while (mins >= 1440) { d = addDays(d, 1); mins -= 1440; } return dt(d) + 'T' + pad(Math.floor(mins / 60)) + pad(mins % 60) + '00'; }
     function tx(x) { return x.replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n'); }
     function fold(l) { // lines may hold at most 75 bytes
       var out = '', cur1 = '', by = 0;
@@ -2716,9 +2930,19 @@
     function alarm(n, x) { var before = n * 1440 - S.remAt, day = Math.floor(before / 1440), rest = before % 1440; if (n) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + tx(x), 'TRIGGER:-P' + (day ? day + 'D' : '') + 'T' + (rest >= 60 ? Math.floor(rest / 60) + 'H' : '') + (rest % 60 || !rest ? rest % 60 + 'M' : ''), 'END:VALARM'); } // rings n days before, at the chosen time
     list.forEach(function (b) {
       var p = buildPlan(b);
-      L.push('BEGIN:VEVENT', 'UID:' + dt(b.start) + '-' + dt(b.end) + '@leave-planner', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + dt(b.start), 'DTEND;VALUE=DATE:' + dt(addDays(b.end, 1)),
-             'SUMMARY:' + tx(T('On leave') + ' (' + leaveWord(p) + ')'), 'DESCRIPTION:' + tx(planText(p)), 'TRANSP:OPAQUE');
-      alarm(S.rem, T('On leave')); L.push('END:VEVENT');
+      var partial = p.leaves.some(function (k) { return !!S.leaveHours[k]; });
+      if (!partial) {
+        L.push('BEGIN:VEVENT', 'UID:' + dt(b.start) + '-' + dt(b.end) + '@leave-planner', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + dt(b.start), 'DTEND;VALUE=DATE:' + dt(addDays(b.end, 1)),
+               'SUMMARY:' + tx(T('On leave') + ' (' + leaveWord(p) + ')'), 'DESCRIPTION:' + tx(planText(p)), 'TRANSP:OPAQUE');
+        alarm(S.rem, T('On leave')); L.push('END:VEVENT');
+      } else p.leaves.forEach(function (k) {
+        var d = parse(k), hrs = leaveSet[k] && S.leaveHours[k] ? S.leaveHours[k] : 0;
+        L.push('BEGIN:VEVENT', 'UID:' + dt(d) + (hrs ? '-part-' + hrs : '-day') + '@leave-planner', 'DTSTAMP:' + stamp);
+        if (hrs) L.push('DTSTART:' + local(d, S.workStart), 'DTEND:' + local(d, S.workStart + hrs * 60));
+        else L.push('DTSTART;VALUE=DATE:' + dt(d), 'DTEND;VALUE=DATE:' + dt(addDays(d, 1)));
+        L.push('SUMMARY:' + tx(T('On leave') + (hrs ? ' (' + hrs + 'h)' : '')), 'DESCRIPTION:' + tx(planText(p)), 'TRANSP:OPAQUE');
+        alarm(S.rem, T('On leave')); L.push('END:VEVENT');
+      });
     });
     (extra || []).forEach(function (x) {
       L.push('BEGIN:VEVENT', 'UID:' + dt(x.d) + (x.id || '-due') + '@leave-planner', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + dt(x.d), 'DTEND;VALUE=DATE:' + dt(addDays(x.d, 1)), 'SUMMARY:' + tx(x.t), 'TRANSP:TRANSPARENT');
@@ -2911,7 +3135,7 @@
 
   /* ---------- Backup and restore ---------- */
   var BK = 'leavePlannerBackup', SHELL = 4, IN_APK = /; wv\)/.test(navigator.userAgent); // SHELL: newest version of our Android app, see shell() in android/. // Android app shells often cannot save files
-  function planHash() { return JSON.stringify([S.bals, S.carry, S.count, leaveSet, S.hol, S.country, S.weekend, S.offset, S.notes, S.wish, S.carryEnd, S.team]); }
+  function planHash() { return JSON.stringify([S.bals, S.carry, S.count, leaveSet, S.leaveHours, S.hol, S.customHolidays, S.workDays, S.dayHours, S.workStart, S.accrual, S.accrualStart, S.country, S.weekend, S.offset, S.notes, S.wish, S.carryEnd, S.team, S.teamSize, S.minStaff]); }
   function lastBackup() { try { return JSON.parse(localStorage.getItem(BK) || 'null'); } catch (e) { return null; } }
   function markBackup() { try { localStorage.setItem(BK, JSON.stringify({ at: key(new Date()), h: planHash() })); } catch (e) {} renderBackup(); }
   function renderBackup() {
@@ -2921,7 +3145,7 @@
     $('backup').hidden = sharedView;
   }
   function backupJson() {
-    return JSON.stringify({ app: 'leave-planner', v: 1, saved: key(new Date()), bals: S.bals, carry: S.carry, count: S.count, active: S.active, maxDays: S.maxDays, weekend: S.weekend, offset: S.offset, leaves: leaveSet, hol: S.hol, theme: S.theme, country: S.country, lang: S.lang,
+    return JSON.stringify({ app: 'leave-planner', v: 1, saved: key(new Date()), bals: S.bals, carry: S.carry, count: S.count, active: S.active, maxDays: S.maxDays, weekend: S.weekend, workDays: S.workDays, dayHours: S.dayHours, workStart: S.workStart, accrual: S.accrual, accrualStart: S.accrualStart, teamSize: S.teamSize, minStaff: S.minStaff, markMode: S.markMode, markHours: S.markHours, leaveHours: S.leaveHours, customHolidays: S.customHolidays, offset: S.offset, leaves: leaveSet, hol: S.hol, theme: S.theme, country: S.country, lang: S.lang,
       notes: S.notes, wish: S.wish, carryEnd: S.carryEnd, rem: S.rem, remAt: S.remAt, name: S.name, ask: S.ask, team: S.team, asked: S.asked, uid: S.uid, tint: S.tint });
   }
   function readBackup(text) { // returns clean data, or null if it is not one of our backups
@@ -2978,8 +3202,17 @@
   function b64e(str) { return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function b64d(str) { str = str.replace(/-/g, '+').replace(/_/g, '/'); while (str.length % 4) str += '='; return decodeURIComponent(escape(atob(str))); }
   function packPlan(a, b) { var b_ = b; // a, b: only the leave between these days // balances and carry-over rules are left out on purpose: the person who opens the link only needs the dates
-    var o = { v: 1, c: S.country, w: S.weekend, o: S.offset, y: S.year, m: S.month, r: TYPES.map(function (t) { return COUNTS.indexOf(S.count[t.id]); }).join(''), l: {}, h: [[], []] };
+    var o = { v: 1, c: S.country, w: S.weekend, wd: S.workDays, dh: S.dayHours, o: S.offset, y: S.year, m: S.month, r: TYPES.map(function (t) { return COUNTS.indexOf(S.count[t.id]); }).join(''), l: {}, h: [[], []], q: {} };
     Object.keys(leaveSet).sort().forEach(function (k) { if (a && (k < a || k > b)) return; var c = TCODE[leaveSet[k]]; (o.l[c] = o.l[c] || []).push(k.replace(/-/g, '').slice(2)); });
+    Object.keys(S.leaveHours).sort().forEach(function (k) { if (!a || (k >= a && k <= b)) o.q[k.replace(/-/g, '').slice(2)] = S.leaveHours[k]; });
+    o.ch = [];
+    var chFrom = a ? key(addDays(parse(a), -31)) : key(new Date(S.year, 0, 1, 12));
+    var chTo = a ? key(addDays(parse(b_), 31)) : key(new Date(S.year, 11, 31, 12));
+    Object.keys(S.customHolidays).sort().forEach(function (k) {
+      var c = S.customHolidays[k], relevant = !c.repeat && k >= chFrom && k <= chTo;
+      if (c.repeat) for (var cy = Math.max(+k.slice(0, 4), +chFrom.slice(0, 4)); cy <= +chTo.slice(0, 4); cy++) { var rk = cy + k.slice(4); if (rk >= chFrom && rk <= chTo) { relevant = true; break; } }
+      if (relevant && o.ch.length < 100) o.ch.push([k.replace(/-/g, '').slice(2), c.name, c.source, c.repeat ? 1 : 0]);
+    });
     Object.keys(S.hol).sort().forEach(function (k) { o.h[S.hol[k] ? 0 : 1].push(k.replace(/-/g, '').slice(2)); });
     Object.keys(S.notes).forEach(function (k) { if (S.notes[k].t && !(a && (k < a || k > b))) (o.n = o.n || {})[k.replace(/-/g, '').slice(2)] = S.notes[k].t; });
     if (S.name) o.u = S.name;
@@ -2999,6 +3232,7 @@
     Object.keys(l || {}).forEach(function (c) { if (REV[c] && Array.isArray(l[c])) l[c].forEach(function (t) { if (/^\d{6}$/.test(t)) r[unKey(t)] = REV[c]; }); });
     return r;
   }
+  function readHours(h, leaves) { var r = {}; Object.keys(h && typeof h === 'object' ? h : {}).forEach(function (k) { var d = /^\d{6}$/.test(k) ? unKey(k) : ''; if (d && leaves[d] && +h[k] > 0 && +h[k] <= 24) r[d] = Math.round(+h[k] * 4) / 4; }); return r; }
   function loadShared() {
     var m = /[#&]p=([A-Za-z0-9_-]+)/.exec(location.hash || '');
     if (!m) return false;
@@ -3020,7 +3254,12 @@
       if (yy >= 2000 && yy <= 2100 && mm >= 0 && mm < 12) { S.year = yy; S.month = mm; }
       S.count = {}; // one digit per type; links from version 1.0 hold a single number for all types
       TYPES.forEach(function (t, i) { S.count[t.id] = COUNTS[typeof o.r === 'string' ? o.r.charAt(i) : o.r] || 'none'; });
-      leaveSet = readLeaves(o.l); S.hol = {};
+      leaveSet = readLeaves(o.l); S.leaveHours = readHours(o.q, leaveSet); S.hol = {};
+      S.customHolidays = {};
+      (Array.isArray(o.ch) ? o.ch : []).slice(0, 100).forEach(function (x) { if (Array.isArray(x) && /^\d{6}$/.test(x[0]) && good(unKey(x[0]))) S.customHolidays[unKey(x[0])] = { name: txt(x[1], 100) || 'Company holiday', source: x[2] === 'regional' ? 'regional' : 'company', repeat: !!x[3] }; });
+      S.workDays = Array.isArray(o.wd) ? o.wd.map(Number).filter(function (x, i, a) { return x >= 0 && x <= 6 && a.indexOf(x) === i; }) : workDaysFor(S.weekend);
+      if (!S.workDays.length) S.workDays = workDaysFor(S.weekend);
+      S.dayHours = +o.dh >= 1 && +o.dh <= 24 ? +o.dh : 8;
       ((o.h && o.h[0]) || []).forEach(function (t) { if (/^\d{6}$/.test(t)) S.hol[unKey(t)] = true; });
       ((o.h && o.h[1]) || []).forEach(function (t) { if (/^\d{6}$/.test(t)) S.hol[unKey(t)] = false; });
       sharedView = true; sharedToken = m[1];
@@ -3121,7 +3360,7 @@
     if (sharedView) $('shareTxt').textContent = T('Viewing a shared plan: {c}, {l}. Your own saved plan is untouched.', { c: CN(S.country), l: N(Object.keys(leaveSet).length, 'leave day') });
     $('wType').innerHTML = $('sugType').innerHTML;
     $('selExp').innerHTML = opts([[0, T('No expiry date')]].concat(MON3.map(function (m, i) { return [i + 1, short(new Date(2027, i + 1, 0, 12))]; })));
-    buildSelects(); applyCountryText(); buildBalances(); buildTypeBar();
+    buildSelects(); applyCountryText(); buildBalances(); buildWorkDays(); buildTypeBar();
   }
   function langLists() { // installed languages can be chosen, the others can be downloaded
     var have = Object.keys(LANGS).map(function (c) { return [c, LANGS[c]]; }), more = [];
@@ -3369,7 +3608,8 @@
       var o = unpack(t), nm = o ? txt(o.u, 60) : '', id = o && /^[a-z0-9]{1,16}$/.test(o.i) ? o.i : '', g = {}; if (!nm) return;
       for (var i = list.length - 1; i >= 0; i--) if (id && list[i].i ? list[i].i === id : list[i].n === nm) list.splice(i, 1);
       Object.keys(o.g && typeof o.g === 'object' ? o.g : {}).forEach(function (k) { if (/^\d{6}$/.test(k) && good(unKey(k)) && o.g[k] > 0 && STATUS[o.g[k]]) g[unKey(k)] = STATUS[o.g[k]]; });
-      list.push({ n: nm, i: id, l: readLeaves(o.l), g: g, p: t.length <= 8000 ? t : '' }); n++;
+      var teamLeaves = readLeaves(o.l);
+      list.push({ n: nm, i: id, l: teamLeaves, h: readHours(o.q, teamLeaves), dh: +o.dh >= 1 && +o.dh <= 24 ? +o.dh : 8, g: g, p: t.length <= 8000 ? t : '' }); n++;
     });
     list.sort(function (a, b) { return a.n < b.n ? -1 : 1; });
     return n;
@@ -3419,14 +3659,15 @@
     Object.keys(m.l).sort().forEach(function (k) {
       var d = parse(k), join = !!c && c.t === m.l[k];
       if (join) { var x = addDays(parse(c.b), 1), i = 0; while (key(x) < k && i++ < 15 && isOff(x)) x = addDays(x, 1); join = key(x) === k; }
-      if (join) { c.b = k; c.n++; } else { c = { a: k, b: k, n: 1, t: m.l[k], s: '' }; out.push(c); }
+      var amount = m.h && m.h[k] ? m.h[k] / (m.dh || 8) : 1;
+      if (join) { c.b = k; c.n += amount; } else { c = { a: k, b: k, n: amount, t: m.l[k], s: '' }; out.push(c); }
       if (m.g && m.g[k]) c.s = m.g[k];
     });
     return out;
   }
   function renderTeam() {
     if (view !== 'team') return;
-    var today = new Date(), v = $('v-team'), has = S.team.length > 0, i;
+    var today = new Date(), v = $('v-team'), has = S.team.length > 0 || effectiveLeaves().length > 0, i;
     if (document.activeElement !== $('qName') && !$('qName').value) $('qName').value = S.name;
     if (!$('qA').value && !$('qB').value) { // suggest the period asked for last time, or the next three months
       var A = S.asked && S.asked.b >= key(today) ? S.asked : { a: key(today), b: key(new Date(today.getFullYear(), today.getMonth() + 4, 0, 12)) };
@@ -3440,15 +3681,24 @@
     $('tTitle').textContent = monthYear(S.year, S.month);
     $('tWds').innerHTML = $('wds').innerHTML;
     var pre = S.year + '-' + pad(S.month + 1) + '-', n = new Date(S.year, S.month + 1, 0).getDate(), h = '', all = {}, top = '';
-    S.team.forEach(function (m) { Object.keys(m.l).forEach(function (k) { if (k >= key(today)) all[k] = (all[k] || 0) + 1; }); });
+    S.team.forEach(function (m) { Object.keys(m.l).forEach(function (k) { if (k >= key(today) && m.i !== S.uid) all[k] = (all[k] || 0) + 1; }); });
     Object.keys(all).sort().forEach(function (k) { if (all[k] > 1 && (!top || all[k] > all[top])) top = k; });
     $('tBusy').hidden = !top;
     if (top) $('tBusy').textContent = T('Most people away on one day: {n} ({d})', { n: all[top], d: short(parse(top)) });
+    var conflicts = [];
     for (i = dow(new Date(S.year, S.month, 1, 12)); i > 0; i--) h += '<span></span>';
     for (i = 1; i <= n; i++) {
-      var k = pre + pad(i), who = S.team.filter(function (m) { return m.l[k]; }).map(function (m) { return m.n; });
-      h += '<div class="' + (who.length ? 'n' + Math.min(2, who.length) : (isWeekend(parse(k)) || holidayInfo(parse(k)) ? 'o' : '')) + '" title="' + esc(who.join(', ')) + '">' + i + (who.length ? '<small>' + who.length + '</small>' : '') + '</div>';
+      var k = pre + pad(i), members = S.team.filter(function (m) { return m.l[k] && m.i !== S.uid; });
+      var who = members.map(function (m) { return m.n; }), away = members.reduce(function (n, m) { return n + (m.h && m.h[k] ? m.h[k] / (m.dh || 8) : 1); }, 0);
+      if (leaveSet[k]) { who.unshift('You'); away += leaveFraction(k); }
+      away = Math.round(away * 100) / 100;
+      var available = Math.round(Math.max(0, S.teamSize - away) * 100) / 100;
+      var conflict = !isWeekend(parse(k)) && !holidayInfo(parse(k)) && available < S.minStaff;
+      if (conflict) conflicts.push({ k: k, away: away, available: available, who: who });
+      h += '<div class="' + (conflict ? 'conflict ' : '') + (who.length ? 'n' + Math.min(2, who.length) : (isWeekend(parse(k)) || holidayInfo(parse(k)) ? 'o' : '')) + '" title="' + esc(who.join(', ') + (who.length ? ' · ' : '') + available + ' available') + '">' + i + (who.length ? '<small>' + who.length + (conflict ? ' !' : '') + '</small>' : (conflict ? '<small>!</small>' : '')) + '</div>';
     }
+    $('tConflicts').hidden = !conflicts.length;
+    $('tConflicts').textContent = conflicts.length ? conflicts.length + ' coverage conflict' + (conflicts.length === 1 ? '' : 's') + ' this month: ' + conflicts.slice(0, 8).map(function (x) { return short(parse(x.k)) + ' (' + x.available + ' available, ' + x.away + ' away)'; }).join(' · ') : '';
     $('tGrid').innerHTML = h;
     $('tList').innerHTML = S.team.map(function (m, j) {
       var st = stretches(m);
