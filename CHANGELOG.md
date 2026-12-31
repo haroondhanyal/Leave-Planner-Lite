@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.0
+
+- Add configurable policy checks for booking notice, consecutive working days and blackout windows
+- Show policy review warnings alongside tracked leave plans
+- Export a year-specific CSV with leave dates, types, charged hours and days, status and notes
+- Include policy rules and blackout windows in local backups and restores
+
 ## 1.8.0
 
 - Mark full-day, half-day or hourly leave; balances, shared plans, reminders and calendar exports preserve the amount

@@ -527,6 +527,7 @@
   <section class="view" id="v-tracker" tabindex="-1" hidden>
     <div><div class="vh">Tracker</div><p class="vs">Follow each leave from idea to approval.</p></div>
     <div class="card"><h2>Your marked breaks</h2><div id="tkList"></div></div>
+    <div class="card" id="policyReviewCard"><h2>Policy review</h2><div id="policyReview"></div><div class="actions"><button class="btn" id="reportCsv">Download yearly CSV report</button></div><p class="hint">The report includes each charged leave date, hours, type and application status for the selected year.</p></div>
     <div class="card">
       <h2>Thinking about it</h2>
       <div id="wList"></div>
@@ -632,6 +633,20 @@
       <div id="accrualTypes"></div>
       <div class="field" id="accrualStartBox" hidden><label class="f" for="accrualStart">Accrual start / hire date</label><input class="fi" type="date" id="accrualStart"></div>
       <p class="hint" id="accrualHint"></p>
+    </div>
+    <div class="card" id="policySettings">
+      <h2>Advanced leave policies</h2>
+      <p class="hint" style="margin-top:0">Set local planning checks from your employer's policy. Warnings help you review a plan; they do not submit or block leave.</p>
+      <div class="two2">
+        <div><label class="f" for="policyNotice">Minimum notice (days)</label><input class="fi" id="policyNotice" type="number" min="0" max="365" step="1"></div>
+        <div><label class="f" for="policyMaxRun">Maximum consecutive workdays</label><input class="fi" id="policyMaxRun" type="number" min="0" max="365" step="1"></div>
+      </div>
+      <p class="hint">Use 0 to turn a rule off. Consecutive workdays count only marked weekdays that are not holidays.</p>
+      <h3 style="margin:18px 0 8px">Blackout windows</h3>
+      <div class="two2"><div><label class="f" for="blackoutFrom">From</label><input class="fi" type="date" id="blackoutFrom"></div><div><label class="f" for="blackoutTo">Through</label><input class="fi" type="date" id="blackoutTo"></div></div>
+      <div class="field"><label class="f" for="blackoutName">Reason / label</label><input class="fi" id="blackoutName" maxlength="80" placeholder="Peak season"></div>
+      <div class="actions"><button class="btn primary" id="addBlackout">Add blackout window</button></div>
+      <div id="blackoutList"></div>
     </div>
     <div class="card">
       <h2>Country and week</h2>
@@ -743,7 +758,7 @@
      Anything without a translation is shown in English. To add a language, add its code and name to
      LANGS, one more entry at the end of every row, and its counting forms to UNITS. */
   var LANGS = { en: 'English', ur: 'اردو', ar: 'العربية', zh: '中文', hi: 'हिन्दी', es: 'Español' };
-  var VERSION = '1.8.0'; // raise this with every release, keeping this exact format: installed apps compare it with the published page
+  var VERSION = '1.9.0'; // raise this with every release, keeping this exact format: installed apps compare it with the published page
   var SITE = 'https://naramarham.github.io/leave-planner/'; // used for links made inside the APK or from a saved file
   // downloadable languages: one file each in the lang/ folder
   var PACKS = { id: 'Bahasa Indonesia', ms: 'Bahasa Melayu', bn: 'বাংলা', de: 'Deutsch', fr: 'Français', pt: 'Português', ru: 'Русский', tr: 'Türkçe', fa: 'فارسی', ja: '日本語' };
@@ -1322,13 +1337,13 @@
     weekend: 'sat-sun', offset: 1, mode: 'tap', country: null,
     leaves: {}, leaveHours: {}, hol: {}, customHolidays: {}, theme: null, lang: null,
     workDays: null, dayHours: 8, workStart: 540, accrual: {}, accrualStart: key(new Date(now.getFullYear(), 0, 1)),
-    teamSize: 4, minStaff: 1,
+    teamSize: 4, minStaff: 1, policy: { notice: 0, maxRun: 0, blackouts: [] },
     notes: {}, wish: [], carryEnd: 0, rem: 14, remAt: 540, name: '', ask: null, team: [], asked: null, uid: '', tint: null
   };
   try {
     var saved = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (saved) {
-      ['bals','carry','count','active','maxDays','setup','weekend','offset','leaves','leaveHours','hol','customHolidays','workDays','dayHours','workStart','accrual','accrualStart','teamSize','minStaff','theme','country','lang','notes','wish','carryEnd','rem','remAt','name','ask','team','asked','uid','tint'].forEach(function (k) { if (saved[k] !== undefined) S[k] = saved[k]; });
+      ['bals','carry','count','active','maxDays','setup','weekend','offset','leaves','leaveHours','hol','customHolidays','workDays','dayHours','workStart','accrual','accrualStart','teamSize','minStaff','policy','theme','country','lang','notes','wish','carryEnd','rem','remAt','name','ask','team','asked','uid','tint'].forEach(function (k) { if (saved[k] !== undefined) S[k] = saved[k]; });
       // older saves had a single annual count
       if (saved.setup === undefined) S.setup = true; // used the app before the setup step existed
       if (!saved.bals) S.bals = oneYear(saved.bal || { annual: typeof saved.budget === 'number' ? saved.budget : 4 }); // one balance for all years
@@ -1377,6 +1392,9 @@
     r.accrualStart = good(o.accrualStart) ? o.accrualStart : key(new Date(now.getFullYear(), 0, 1));
     r.teamSize = typeof o.teamSize === 'number' ? Math.max(1, Math.min(500, Math.floor(o.teamSize))) : 4;
     r.minStaff = typeof o.minStaff === 'number' ? Math.max(0, Math.min(r.teamSize, Math.floor(o.minStaff))) : 1;
+    var pol = o.policy && typeof o.policy === 'object' ? o.policy : {}, bl = [];
+    (Array.isArray(pol.blackouts) ? pol.blackouts : []).slice(0, 200).forEach(function (b) { if (b && good(b.a) && good(b.b) && b.a <= b.b) bl.push({ a: b.a, b: b.b, n: txt(b.n, 80) || 'Blackout period' }); });
+    r.policy = { notice: Math.max(0, Math.min(365, Math.floor(+pol.notice || 0))), maxRun: Math.max(0, Math.min(365, Math.floor(+pol.maxRun || 0))), blackouts: bl };
     var ch = {}; Object.keys(o.customHolidays && typeof o.customHolidays === 'object' ? o.customHolidays : {}).slice(0, 1000).forEach(function (k) {
       var v = o.customHolidays[k]; if (!good(k) || !v || typeof v !== 'object') return;
       ch[k] = { name: txt(v.name, 100) || 'Company holiday', source: v.source === 'regional' ? 'regional' : 'company', repeat: !!v.repeat };
@@ -1460,7 +1478,7 @@
     if (sharedView) return; pruneNotes(); // never overwrite the viewer's own saved plan while looking at a shared one
     try {
       localStorage.setItem(STORE, JSON.stringify({
-        bals: S.bals, carry: S.carry, count: S.count, active: S.active, maxDays: S.maxDays, setup: S.setup, weekend: S.weekend, workDays: S.workDays, dayHours: S.dayHours, workStart: S.workStart, accrual: S.accrual, accrualStart: S.accrualStart, teamSize: S.teamSize, minStaff: S.minStaff, markMode: S.markMode, markHours: S.markHours, leaveHours: S.leaveHours, customHolidays: S.customHolidays, offset: S.offset, leaves: leaveSet, hol: S.hol, theme: S.theme, country: S.country, lang: S.lang,
+        bals: S.bals, carry: S.carry, count: S.count, active: S.active, maxDays: S.maxDays, setup: S.setup, weekend: S.weekend, workDays: S.workDays, dayHours: S.dayHours, workStart: S.workStart, accrual: S.accrual, accrualStart: S.accrualStart, teamSize: S.teamSize, minStaff: S.minStaff, policy: S.policy, markMode: S.markMode, markHours: S.markHours, leaveHours: S.leaveHours, customHolidays: S.customHolidays, offset: S.offset, leaves: leaveSet, hol: S.hol, theme: S.theme, country: S.country, lang: S.lang,
         notes: S.notes, wish: S.wish, carryEnd: S.carryEnd, rem: S.rem, remAt: S.remAt, name: S.name, ask: S.ask, team: S.team, asked: S.asked, uid: S.uid, tint: S.tint
       }));
     } catch (e) {}
@@ -2297,6 +2315,7 @@
     $('accrualStartBox').hidden = !gradual; $('accrualStart').value = S.accrualStart;
     $('accrualHint').textContent = 'Yearly amounts in Leave balances stay as the full entitlement. Monthly and biweekly rules show only the amount accrued so far in the current year.';
     $('teamSize').value = S.teamSize; $('minStaff').value = S.minStaff;
+    $('policyNotice').value = S.policy.notice; $('policyMaxRun').value = S.policy.maxRun;
     $('portionBox').hidden = S.mode === 'holiday' || sharedView;
     Array.prototype.forEach.call($('portionSeg').children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-portion') === S.markMode ? 'true' : 'false'); });
     $('markHoursBox').hidden = S.markMode !== 'hours'; $('markHours').max = S.dayHours; $('markHours').value = Math.min(S.markHours, S.dayHours);
@@ -2359,7 +2378,7 @@
     renderSuggestions();
     renderHome();
     if (view === 'year') renderYear();
-    if (view === 'settings') { renderTint(); renderCustomHolidays(); }
+    if (view === 'settings') { renderTint(); renderCustomHolidays(); renderBlackouts(); }
     renderTracker(); renderTeam(); fitTabs();
   }
 
@@ -2654,6 +2673,24 @@
     S.markHours = Math.min(S.markHours, S.dayHours); save(); renderAll();
   });
   $('workStart').addEventListener('change', function () { var m = /^(\d\d?):(\d\d)$/.exec(this.value); if (m && +m[1] < 24 && +m[2] < 60) S.workStart = +m[1] * 60 + +m[2]; save(); renderAll(); });
+  $('policyNotice').addEventListener('change', function () { S.policy.notice = Math.max(0, Math.min(365, days(this.value))); save(); renderAll(); });
+  $('policyMaxRun').addEventListener('change', function () { S.policy.maxRun = Math.max(0, Math.min(365, days(this.value))); save(); renderAll(); });
+  function renderBlackouts() {
+    $('blackoutList').innerHTML = S.policy.blackouts.length ? '<p class="hint">Saved blackout windows</p>' + S.policy.blackouts.map(function (w, i) {
+      return '<div class="tk"><b>' + esc(w.n) + '</b><small>' + long(parse(w.a)) + (w.a === w.b ? '' : ' – ' + long(parse(w.b))) + '</small><button class="btn" type="button" data-blackout-remove="' + i + '">Remove</button></div>';
+    }).join('') : '';
+  }
+  $('addBlackout').addEventListener('click', function () {
+    var r = range('blackoutFrom', 'blackoutTo'), name = txt($('blackoutName').value.trim(), 80);
+    if (!r || !name) { toast('Choose a date range and enter a label.'); return; }
+    if (S.policy.blackouts.length >= 200) { toast('You can save up to 200 blackout windows.'); return; }
+    S.policy.blackouts.push({ a: r[0], b: r[1], n: name }); S.policy.blackouts.sort(function (a, b) { return a.a < b.a ? -1 : 1; });
+    $('blackoutFrom').value = $('blackoutTo').value = $('blackoutName').value = ''; save(); renderAll(); toast('Blackout window added.');
+  });
+  $('blackoutList').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-blackout-remove]') : null; if (!b) return;
+    S.policy.blackouts.splice(+b.getAttribute('data-blackout-remove'), 1); save(); renderAll();
+  });
   $('accrualTypes').addEventListener('change', function (e) {
     var t = (e.target.id || '').slice(4); if (!TYPE[t]) return;
     S.accrual[t] = e.target.value; save(); renderAll();
@@ -3135,7 +3172,7 @@
 
   /* ---------- Backup and restore ---------- */
   var BK = 'leavePlannerBackup', SHELL = 4, IN_APK = /; wv\)/.test(navigator.userAgent); // SHELL: newest version of our Android app, see shell() in android/. // Android app shells often cannot save files
-  function planHash() { return JSON.stringify([S.bals, S.carry, S.count, leaveSet, S.leaveHours, S.hol, S.customHolidays, S.workDays, S.dayHours, S.workStart, S.accrual, S.accrualStart, S.country, S.weekend, S.offset, S.notes, S.wish, S.carryEnd, S.team, S.teamSize, S.minStaff]); }
+  function planHash() { return JSON.stringify([S.bals, S.carry, S.count, leaveSet, S.leaveHours, S.hol, S.customHolidays, S.workDays, S.dayHours, S.workStart, S.accrual, S.accrualStart, S.country, S.weekend, S.offset, S.notes, S.wish, S.carryEnd, S.team, S.teamSize, S.minStaff, S.policy]); }
   function lastBackup() { try { return JSON.parse(localStorage.getItem(BK) || 'null'); } catch (e) { return null; } }
   function markBackup() { try { localStorage.setItem(BK, JSON.stringify({ at: key(new Date()), h: planHash() })); } catch (e) {} renderBackup(); }
   function renderBackup() {
@@ -3145,7 +3182,7 @@
     $('backup').hidden = sharedView;
   }
   function backupJson() {
-    return JSON.stringify({ app: 'leave-planner', v: 1, saved: key(new Date()), bals: S.bals, carry: S.carry, count: S.count, active: S.active, maxDays: S.maxDays, weekend: S.weekend, workDays: S.workDays, dayHours: S.dayHours, workStart: S.workStart, accrual: S.accrual, accrualStart: S.accrualStart, teamSize: S.teamSize, minStaff: S.minStaff, markMode: S.markMode, markHours: S.markHours, leaveHours: S.leaveHours, customHolidays: S.customHolidays, offset: S.offset, leaves: leaveSet, hol: S.hol, theme: S.theme, country: S.country, lang: S.lang,
+    return JSON.stringify({ app: 'leave-planner', v: 1, saved: key(new Date()), bals: S.bals, carry: S.carry, count: S.count, active: S.active, maxDays: S.maxDays, weekend: S.weekend, workDays: S.workDays, dayHours: S.dayHours, workStart: S.workStart, accrual: S.accrual, accrualStart: S.accrualStart, teamSize: S.teamSize, minStaff: S.minStaff, policy: S.policy, markMode: S.markMode, markHours: S.markHours, leaveHours: S.leaveHours, customHolidays: S.customHolidays, offset: S.offset, leaves: leaveSet, hol: S.hol, theme: S.theme, country: S.country, lang: S.lang,
       notes: S.notes, wish: S.wish, carryEnd: S.carryEnd, rem: S.rem, remAt: S.remAt, name: S.name, ask: S.ask, team: S.team, asked: S.asked, uid: S.uid, tint: S.tint });
   }
   function readBackup(text) { // returns clean data, or null if it is not one of our backups
@@ -3416,6 +3453,40 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden && key(new Date()) !== lastDay) { lastDay = key(new Date()); renderAll(); } });
   /* ---------- Notes, tracker and reminders ---------- */
   function daysIn(b) { var s = key(b.start), e = key(b.end); return Object.keys(leaveSet).filter(function (k) { return k >= s && k <= e; }).sort(); }
+  function policyIssues(b) {
+    var ks = daysIn(b), issues = [], run = 0, max = 0;
+    var firstLeave = ks.length ? parse(ks[0]) : b.start, notice = daysTo(firstLeave);
+    if (S.policy.notice && notice >= 0 && notice < S.policy.notice) issues.push('Only ' + notice + ' days of notice; policy asks for ' + S.policy.notice + '.');
+    if (S.policy.maxRun) {
+      for (var d = b.start; d <= b.end; d = addDays(d, 1)) {
+        var k = key(d), wd = !isWeekend(d) && !holidayInfo(d);
+        if (wd) { run = leaveSet[k] ? run + 1 : 0; max = Math.max(max, run); }
+      }
+      if (max > S.policy.maxRun) issues.push(max + ' consecutive workdays; policy limit is ' + S.policy.maxRun + '.');
+    }
+    S.policy.blackouts.forEach(function (w) {
+      if (ks.some(function (k) { return k >= w.a && k <= w.b; })) issues.push('Overlaps blackout: ' + w.n + ' (' + w.a + ' to ' + w.b + ').');
+    });
+    return issues;
+  }
+  function renderPolicy() {
+    if (view !== 'tracker') return;
+    var all = allBreaks(), found = [];
+    all.forEach(function (b) { policyIssues(b).forEach(function (issue) { found.push({ b: b, issue: issue }); }); });
+    $('policyReview').innerHTML = found.length ? '<ul class="warn" style="padding:10px 12px 10px 30px;margin:0">' + found.map(function (x) { return '<li><b>' + span(x.b.start, x.b.end) + ':</b> ' + esc(x.issue) + '</li>'; }).join('') + '</ul>' : '<p class="none">No policy issues found in your marked leave.</p>';
+  }
+  function csvCell(v) { var s = String(v == null ? '' : v); if (/^[=+@\-]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
+  $('reportCsv').addEventListener('click', function () {
+    var rows = [['Date','Leave type','Hours charged','Leave days charged','Application status','Note']];
+    charged().forEach(function (x) {
+      if (+x[0].slice(0, 4) !== S.year) return;
+      var d = parse(x[0]), br = allBreaks().filter(function (b) { return d >= b.start && d <= b.end; })[0], m = br ? metaOf(br) : {}, frac = x[2] || 1;
+      rows.push([x[0], T(TYPE[x[1]].name), Math.round(frac * S.dayHours * 100) / 100, frac, T(SNAME[m.s || '']), m.t || '']);
+    });
+    var csv = '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
+    saveBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'leave-planner-' + S.year + '-report.csv');
+    toast('Yearly CSV report saved.');
+  });
   function metaKey(b) { var s = key(b.start), e = key(b.end); return Object.keys(S.notes).filter(function (k) { return k >= s && k <= e; }).sort()[0]; }
   function metaOf(b) { return S.notes[metaKey(b)] || { t: '', s: '', r: '', b: '' }; }
   function setMeta(b, patch) {
@@ -3532,6 +3603,7 @@
         (m.r ? '<p class="quote">' + esc((m.b ? m.b + ': ' : '') + m.r) + '</p>' : '') + '</div>';
     }).join('') : '<p class="none">' + T('Mark some days on the Calendar, or pick one from Ideas.') + '</p>';
     bs.forEach(function (b, i) { $('tkList').querySelector('[data-i="' + i + '"]').value = metaOf(b).s; });
+    renderPolicy(); $('policyReviewCard').hidden = sharedView;
     $('wList').innerHTML = S.wish.length ? S.wish.map(function (w, i) {
       return '<div class="tk"><b>' + span(parse(w.a), parse(w.b)) + ' (' + w.b.slice(0, 4) + ')</b><small>' + LV(w.t) + (w.n ? ' · ' + esc(w.n) : '') + '</small><div class="actions" style="margin-top:0"><button class="btn" data-mark="' + i + '">' + T('Mark on calendar') + '</button><button class="btn" data-del="' + i + '">' + T('Remove') + '</button></div></div>';
     }).join('') : '';

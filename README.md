@@ -81,6 +81,25 @@ No account setup required.
 | **Works offline** | Opens without a connection after the first visit |
 | **Easy updates** | Tells you when a new version is ready, and keeps your leaves when you update |
 
+## Feature phases
+
+### Phase 1 — flexible planning
+
+- Mark full-day, half-day or hourly leave and carry the actual fraction through balances, shared plans and calendar exports.
+- Set the workweek, daily work hours and work start time to match a personal or company schedule.
+- Choose yearly, monthly or 14-day accrual per leave type, with a configurable start date.
+- Add regional or company holidays, set annual repeats, and exchange all-day holidays through `.ics` files.
+- Set team size and minimum coverage; planned part-day leave reduces availability proportionally.
+- Keep the features in the existing offline-first, account-free planner.
+
+### Phase 2 — policy and reporting
+
+- Configure minimum booking notice and maximum consecutive working days.
+- Add dated blackout windows with labels such as peak season or inventory week.
+- Review warnings against marked breaks in Tracker. Rules are planning checks and do not submit or block a request.
+- Download a year-specific CSV with leave date, type, hours and days charged, application status and note.
+- Back up and restore the Phase 2 policy settings along with the rest of the local plan.
+
 ## For managers
 
 <img src="docs/screenshots/team.png" alt="Three phone screens: a manager asks for dates, a team member marks days, and the manager sees who is away" width="100%">
@@ -125,6 +144,15 @@ These screenshots show the actual web app on phones, tablets and desktop screens
 ### Team planning
 
 <img src="docs/screenshots/team.png" alt="Team planning request, a team member sharing dates, and the manager's team overview" width="100%">
+
+### Latest feature screenshots
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/phase1-settings.png" alt="Phase 1 work schedule, accrual and company holiday settings" width="100%"><br><b>Phase 1: work schedule, accrual and holidays</b></td>
+<td width="50%"><img src="docs/screenshots/phase2-policy.png" alt="Phase 2 leave policy checks and yearly CSV reporting in Tracker" width="100%"><br><b>Phase 2: policy review and yearly report</b></td>
+</tr>
+</table>
 
 ## Which phones and computers?
 
