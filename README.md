@@ -8,7 +8,7 @@
 
 <br>
 
-<a href="https://naramarham.github.io/leave-planner/">
+<a href="https://haroondhanyal.github.io/Leave-Planner-Lite/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/banner-dark.png">
     <img src="docs/screenshots/banner-light.png" alt="Leave Planner on a computer and a phone" width="100%">
@@ -17,7 +17,7 @@
 
 <br><br>
 
-[![Website: live](assets/badges/website.svg)](https://naramarham.github.io/leave-planner/)
+[![Website: GitHub Pages](assets/badges/website.svg)](https://haroondhanyal.github.io/Leave-Planner-Lite/)
 [![License: MIT](assets/badges/license.svg)](LICENSE)
 [![Countries: 10](assets/badges/countries.svg)](#countries)
 [![Languages: 16](assets/badges/languages.svg)](#languages)
@@ -25,7 +25,7 @@
 [![Ads: none](assets/badges/ads.svg)](#privacy)
 [![PRs welcome](assets/badges/prs.svg)](CONTRIBUTING.md)
 
-### [Open the app](https://naramarham.github.io/leave-planner/)
+### [Open the app](https://haroondhanyal.github.io/Leave-Planner-Lite/)
 
 [Features](#features) · [Screenshots](#screenshots) · [Languages](#languages) · [Countries](#countries) · [Quick start](#quick-start) · [Privacy](#privacy) · [Contributing](#contributing)
 
@@ -201,7 +201,7 @@ The app starts in your browser's language when it is available. Translations wer
 
 ## Quick start
 
-**Use it online:** [naramarham.github.io/leave-planner](https://naramarham.github.io/leave-planner/)
+**Use it online:** [haroondhanyal.github.io/Leave-Planner-Lite](https://haroondhanyal.github.io/Leave-Planner-Lite/)
 
 **Android app:** [download the APK](https://github.com/haroondhanyal/Leave-Planner-Lite/raw/main/download/leave-planner.apk) and open it on your phone (Android 6 or later). An "unknown developer" message is normal for apps from outside the Play Store. It has no ads, opens shared links directly, and updates itself from the website.
 
@@ -220,8 +220,8 @@ Then open `http://localhost:8000`. You can also double-click `index.html`, but o
 <br>
 
 1. Fork this repository.
-2. Go to **Settings → Pages**.
-3. Choose **Deploy from a branch**, then `main` and `/ (root)`, and save.
+2. Go to **Settings → Pages** and choose **GitHub Actions** as the build and deployment source.
+3. The included workflow deploys the site whenever changes are pushed to `main`.
 4. In `index.html`, change `REPO` and `SITE` to your own addresses.
 
 </details>

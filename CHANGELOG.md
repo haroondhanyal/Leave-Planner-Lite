@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.1
+
+- Refresh the browser-tab favicon to match the app's calendar-and-check brand
+- Point website metadata, shared links and README links at the Leave-Planner-Lite GitHub Pages URL
+- Add automatic static-site deployment from the `main` branch
+
 ## 1.9.0
 
 - Add configurable policy checks for booking notice, consecutive working days and blackout windows
