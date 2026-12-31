@@ -17,7 +17,7 @@
 
 <br><br>
 
-[![Website: GitHub Pages](assets/badges/website.svg)](https://haroondhanyal.github.io/Leave-Planner-Lite/)
+[![Deploy web app](https://github.com/haroondhanyal/Leave-Planner-Lite/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/haroondhanyal/Leave-Planner-Lite/actions/workflows/deploy-pages.yml)
 [![License: MIT](assets/badges/license.svg)](LICENSE)
 [![Countries: 10](assets/badges/countries.svg)](#countries)
 [![Languages: 16](assets/badges/languages.svg)](#languages)
@@ -25,7 +25,9 @@
 [![Ads: none](assets/badges/ads.svg)](#privacy)
 [![PRs welcome](assets/badges/prs.svg)](CONTRIBUTING.md)
 
-### [Open the app](https://haroondhanyal.github.io/Leave-Planner-Lite/)
+### [Pages deployment status](https://github.com/haroondhanyal/Leave-Planner-Lite/actions/workflows/deploy-pages.yml)
+
+**Web URL after the first successful deployment:** `https://haroondhanyal.github.io/Leave-Planner-Lite/`
 
 [Features](#features) · [Screenshots](#screenshots) · [Languages](#languages) · [Countries](#countries) · [Quick start](#quick-start) · [Privacy](#privacy) · [Contributing](#contributing)
 
@@ -201,7 +203,7 @@ The app starts in your browser's language when it is available. Translations wer
 
 ## Quick start
 
-**Use it online:** [haroondhanyal.github.io/Leave-Planner-Lite](https://haroondhanyal.github.io/Leave-Planner-Lite/)
+**Web URL after the first successful deployment:** `https://haroondhanyal.github.io/Leave-Planner-Lite/`
 
 **Android app:** [download the APK](https://github.com/haroondhanyal/Leave-Planner-Lite/raw/main/download/leave-planner.apk) and open it on your phone (Android 6 or later). An "unknown developer" message is normal for apps from outside the Play Store. It has no ads, opens shared links directly, and updates itself from the website.
 
