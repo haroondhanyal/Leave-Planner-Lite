@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.0
+
+- Add a branded startup screen with the app logo and loading status; it dismisses after the first view is ready
+
 ## 1.9.1
 
 - Refresh the browser-tab favicon to match the app's calendar-and-check brand

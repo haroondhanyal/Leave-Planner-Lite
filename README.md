@@ -81,6 +81,7 @@ No account setup required.
 | **Light and dark mode** | Exports match the mode you use |
 | **Your own color** | Eight colors or any color on a slider, bright in light mode and soft in dark mode. Each mode can have its own |
 | **Works offline** | Opens without a connection after the first visit |
+| **Branded loading screen** | Shows the app logo while your saved calendar and planning settings load |
 | **Easy updates** | Tells you when a new version is ready, and keeps your leaves when you update |
 
 ## Feature phases
@@ -155,6 +156,9 @@ Fresh captures from the updated app show the Phase 1 settings and the Phase 2 po
 <tr>
 <td width="50%"><a href="docs/screenshots/phase1-settings.png"><img src="docs/screenshots/phase1-settings.png" alt="Phase 1 work schedule, accrual and company holiday settings" width="100%"></a><br><b>Phase 1: work schedule, accrual and holidays</b></td>
 <td width="50%"><a href="docs/screenshots/phase2-policy.png"><img src="docs/screenshots/phase2-policy.png" alt="Phase 2 leave policy checks and yearly CSV reporting in Tracker" width="100%"></a><br><b>Phase 2: policy review and yearly report</b></td>
+</tr>
+<tr>
+<td colspan="2"><a href="docs/screenshots/splash-loading.png"><img src="docs/screenshots/splash-loading.png" alt="Leave Planner branded loading screen with logo and progress indicator" width="100%"></a><br><b>App launch: branded logo and loading status</b></td>
 </tr>
 </table>
 
