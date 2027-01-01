@@ -252,7 +252,25 @@ See the [APK guide](docs/APK-GUIDE.md).
 
 ## Built with
 
-Plain HTML, CSS and JavaScript, with no framework and no build step.
+The web app uses plain **HTML, CSS and JavaScript** and runs directly in the browser. The Android wrapper and reminder service use **Java**. There is no build step.
+
+### Screen code map
+
+Each web screen has its own HTML section and focused render functions. They share one saved planner state so changing a balance, holiday or leave date stays consistent everywhere. `renderAll()` refreshes the visible screen and related summaries.
+
+| Screen | HTML section | Main logic | What it handles |
+|---|---|---|---|
+| Splash | `#appSplash` | `finishAppSplash()` | Shows the logo and loading status, then fades when the first view is ready |
+| Home | `#v-home` | `renderHome()` | Balance summary, next holiday and quick actions |
+| Calendar | `#v-calendar` | `renderCalendar()` | Month navigation, leave marking and holiday display |
+| Ideas | `#v-ideas` | `renderSuggestions()` and `suggest()` | Finds breaks around workdays and holidays |
+| Year | `#v-year` | `renderYear()` | Shows all months, holidays and planned breaks |
+| My plan | `#v-plan` | `buildPlan()` and `renderSummary()` | Break details and share/export options |
+| Tracker | `#v-tracker` | `renderTracker()` and `policyIssues()` | Application status, policy review and CSV export |
+| Team | `#v-team` | `renderTeam()` | Team replies, staffing coverage and conflicts |
+| Settings | `#v-settings` | `renderControls()` and `renderFeatureControls()` | Leave balances, work schedules, accrual, holidays and policies |
+
+The screen markup, styles and small application bootstrap remain in `index.html` to keep this offline-first app simple to serve. Feature logic is grouped under named functions in that file; no compile command is needed.
 
 ```text
 leave-planner/
